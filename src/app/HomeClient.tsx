@@ -166,14 +166,18 @@ const PageContent = ({ heading, children }: HomeClientProps) => {
   const closeExport = useCallback(() => setExportOpen(false), []);
 
   const handleCopyLink = useCallback(async () => {
+    // Answers restored from storage are not in the address bar until the first edit
+    const url = new URL(window.location.href);
+    url.search = mergeQueryString(url.search, shared, jobs, dates);
+    url.hash = '';
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(url.href);
     } catch {
       /* clipboard unavailable */
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
-  }, []);
+  }, [shared, jobs, dates]);
 
   const handleReset = useCallback(() => {
     const nj = newJob();
