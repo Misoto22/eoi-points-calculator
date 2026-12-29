@@ -5,9 +5,20 @@ import { initReactI18next } from 'react-i18next';
 import resourcesToBackend from 'i18next-resources-to-backend';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
+// /zh is the indexable Chinese page, so its URL beats any stored preference
+const languageDetector = new LanguageDetector();
+languageDetector.addDetector({
+  name: 'zhPath',
+  lookup: () => (typeof window !== 'undefined' && isZhPath() ? 'zh' : undefined),
+});
+
+function isZhPath(): boolean {
+  return /^\/zh\/?$/.test(window.location.pathname);
+}
+
 i18next
   .use(initReactI18next)
-  .use(LanguageDetector)
+  .use(languageDetector)
   .use(resourcesToBackend((language: string, namespace: string) => {
     return import(`../../../public/locales/${language}/${namespace}.json`);
   }))
@@ -20,7 +31,7 @@ i18next
       escapeValue: false,
     },
     detection: {
-      order: ['querystring', 'cookie', 'localStorage', 'navigator'],
+      order: ['zhPath', 'querystring', 'cookie', 'localStorage', 'navigator'],
       caches: ['cookie', 'localStorage'],
     },
   });
@@ -29,6 +40,10 @@ i18next
 i18next.on('languageChanged', (lng) => {
   if (typeof document !== 'undefined') {
     document.documentElement.lang = lng.startsWith('zh') ? 'zh-Hans' : 'en';
+    // Switching to English on /zh must leave that URL, or a reload undoes it
+    if (!lng.startsWith('zh') && isZhPath()) {
+      window.history.replaceState(null, '', `/${window.location.search}${window.location.hash}`);
+    }
   }
 });
 

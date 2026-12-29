@@ -7,6 +7,7 @@ import SectionHeading from '@/components/SectionHeading';
 import SharedCriteriaSection from '@/components/SharedCriteriaSection';
 import JobCard from '@/components/JobCard';
 import type { JobUIState } from '@/components/JobCard';
+import type { ReactNode } from 'react';
 import ResultsBand from '@/components/ResultsBand';
 import ReferenceSection from '@/components/ReferenceSection';
 import TimelineSection from '@/components/TimelineSection';
@@ -25,11 +26,29 @@ import { mergeQueryString, persistState, readInitialState } from '@/lib/urlState
 import { GOAL_RANGE, MAX_JOBS } from '@/data/pointsCriteria';
 import '@/app/i18n/client';
 
-function PageSkeleton() {
+interface HomeClientProps {
+  /** Server-rendered h1 and subtitle; must match the client `title` / `subtitle` strings */
+  heading: { title: string; subtitle: string };
+  /** Server-rendered content shown between the calculator and the footer */
+  children?: ReactNode;
+}
+
+// This is what the server sends and what crawlers without JavaScript read, so
+// it carries the real heading and the page's text content.
+function PageSkeleton({ heading, children }: HomeClientProps) {
   return (
-    <div className="max-w-[780px] mx-auto px-[26px] pt-[34px]">
+    <div className="max-w-[780px] wide:max-w-[1280px] mx-auto px-[26px] pt-[34px]">
+      {/* Full viewport height keeps `children` below the fold, so swapping in
+          the taller calculator causes no visible layout shift */}
+      <div className="min-h-screen">
       <div className="h-4 w-28 mb-[72px]" style={{ backgroundColor: 'var(--hair)' }} />
-      <div className="h-10 w-3/4 mb-[60px]" style={{ backgroundColor: 'var(--hair)' }} />
+      <h1
+        className="font-normal mt-0 mb-[26px] max-w-[16em]"
+        style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.875rem, 5.2vw, 2.75rem)', lineHeight: 1.32 }}
+      >
+        {heading.title}
+      </h1>
+      <p className="mt-0 mb-[60px] text-[0.8125rem]" style={{ color: 'var(--muted)' }}>{heading.subtitle}</p>
       <div className="grid gap-x-9 gap-y-[30px]" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(290px, 100%), 1fr))' }}>
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i}>
@@ -38,6 +57,8 @@ function PageSkeleton() {
           </div>
         ))}
       </div>
+      </div>
+      {children}
     </div>
   );
 }
@@ -87,7 +108,7 @@ const JobCardSlot = memo(function JobCardSlot({
   );
 });
 
-const PageContent = () => {
+const PageContent = ({ heading, children }: HomeClientProps) => {
   const { t, ready } = useTranslation();
 
   const [mounted, setMounted] = useState(false);
@@ -254,7 +275,7 @@ const PageContent = () => {
     else window.scrollTo(target);
   }, []);
 
-  if (!ready || !mounted) return <PageSkeleton />;
+  if (!ready || !mounted) return <PageSkeleton heading={heading}>{children}</PageSkeleton>;
 
   const anySearchOpen = Object.values(jobUI).some((u) => u?.open);
   const chipVisible = chipShown && bareScore > 0 && !exportOpen && !openSelect && !anySearchOpen;
@@ -374,6 +395,8 @@ const PageContent = () => {
 
       <ReferenceSection evaluation={evaluation} />
 
+      {children}
+
       {/* Footer */}
       <footer
         className="mt-[84px] pt-[26px] pb-12 flex flex-col gap-5"
@@ -418,12 +441,12 @@ const PageContent = () => {
   );
 };
 
-export default function HomeClient() {
+export default function HomeClient({ heading, children }: HomeClientProps) {
   return (
     <ErrorBoundary>
       <main className="min-h-screen">
-        <Suspense fallback={<PageSkeleton />}>
-          <PageContent />
+        <Suspense fallback={<PageSkeleton heading={heading}>{children}</PageSkeleton>}>
+          <PageContent heading={heading}>{children}</PageContent>
         </Suspense>
       </main>
     </ErrorBoundary>
