@@ -183,6 +183,24 @@ section[id],
   from { opacity: 0; transform: translateY(0.35em); }
 }
 
+/*
+ * Browser extensions inject plain rules such as `button:disabled { background: gray }`.
+ * Those beat every layered component style, so the disabled fills are repeated
+ * here outside the layers.
+ */
+.button:disabled {
+  background-color: var(--button-bg);
+}
+
+.select--secondary .select__trigger:disabled {
+  background-color: var(--select-trigger-bg);
+}
+
+.number-field__increment-button:disabled,
+.number-field__decrement-button:disabled {
+  background-color: transparent;
+}
+
 /* FAQ answers slide open where the browser can animate to a content height */
 @supports (interpolate-size: allow-keywords) {
   .faq {
