@@ -18,6 +18,7 @@ export function todayLabel(): string {
 const NAV_ITEMS = [
   { href: '#criteria', key: 'sections.shared' },
   { href: '#assessments', key: 'sections.jobs' },
+  { href: '#comparison', key: 'cmp.nav' },
   { href: '#timeline', key: 'sections.timeline' },
   { href: '#reference', key: 'sections.reference' },
 ];
@@ -121,7 +122,7 @@ export default function Header() {
           transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
         >
           <a href="#criteria" className={`${heroLinkBase} bg-foreground text-background hover:opacity-85`}>{t('heroStart')}</a>
-          <a href="#reference" className={`${heroLinkBase} bg-default text-default-foreground hover:bg-default-hover`}>{t('heroReference')}</a>
+          <a href="#comparison" className={`${heroLinkBase} bg-default text-default-foreground hover:bg-default-hover`}>{t('heroCompare')}</a>
         </m.div>
       </Hero>
     </>

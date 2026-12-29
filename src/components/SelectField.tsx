@@ -5,7 +5,8 @@ import { Label, ListBox, Select } from '@heroui/react';
 export interface SelectOption {
   value: string;
   label: string;
-  points: number;
+  /** Omit for questions that carry no points of their own */
+  points?: number;
 }
 
 interface SelectFieldProps {
@@ -43,7 +44,9 @@ export default function SelectField({ label, placeholder, options, value, onPick
           {selected ? (
             <span className="flex items-center justify-between gap-3">
               <span>{selected.label}</span>
-              <span className="flex-none text-xs tabular-nums text-muted">{pointsTag(selected.points)}</span>
+              {selected.points !== undefined && (
+                <span className="flex-none text-xs tabular-nums text-muted">{pointsTag(selected.points)}</span>
+              )}
             </span>
           ) : placeholder}
         </Select.Value>
@@ -56,7 +59,9 @@ export default function SelectField({ label, placeholder, options, value, onPick
           {options.map((o) => (
             <ListBox.Item key={o.value || NONE_KEY} id={o.value || NONE_KEY} textValue={o.label}>
               <span className="flex-1">{o.label}</span>
-              <span className="flex-none text-xs tabular-nums text-muted">{pointsTag(o.points)}</span>
+              {o.points !== undefined && (
+                <span className="flex-none text-xs tabular-nums text-muted">{pointsTag(o.points)}</span>
+              )}
               <ListBox.ItemIndicator />
             </ListBox.Item>
           ))}

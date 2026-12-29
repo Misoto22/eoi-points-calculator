@@ -6,7 +6,8 @@ import { pointsTag } from './SelectField';
 interface CheckRowProps {
   label: string;
   checked: boolean;
-  points: number;
+  /** Omit when the row is an assumption rather than a claimable bonus */
+  points?: number;
   onToggle: () => void;
 }
 
@@ -22,9 +23,11 @@ export default function CheckRow({ label, checked, points, onToggle }: CheckRowP
           <Checkbox.Indicator />
         </Checkbox.Control>
         <span className="flex-1 text-sm leading-normal">{label}</span>
-        <span className={`mt-px flex-none text-xs leading-5 tabular-nums ${checked ? 'font-medium text-accent-soft-foreground' : 'text-muted'}`}>
-          {pointsTag(points)}
-        </span>
+        {points !== undefined && (
+          <span className={`mt-px flex-none text-xs leading-5 tabular-nums ${checked ? 'font-medium text-accent-soft-foreground' : 'text-muted'}`}>
+            {pointsTag(points)}
+          </span>
+        )}
       </Checkbox.Content>
     </Checkbox>
   );

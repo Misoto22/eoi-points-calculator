@@ -19,13 +19,11 @@
   --glow: oklch(0.72 0.14 250 / 0.28);
   --glow-2: oklch(0.75 0.13 300 / 0.2);
 
-  /* Aliases for components that predate HeroUI's token names */
-  --bg: var(--background);
+  /* Aliases used by the timeline chart */
   --ink: var(--foreground);
   --ink-soft: color-mix(in oklab, var(--foreground) 80%, var(--background));
   --hair: var(--border);
   --hair-soft: var(--separator);
-  --hover: var(--default);
 }
 
 :root,
@@ -39,12 +37,10 @@
   --glow: oklch(0.5 0.19 256 / 0.34);
   --glow-2: oklch(0.45 0.18 300 / 0.24);
   /* Re-resolve the aliases against the dark tokens */
-  --bg: var(--background);
   --ink: var(--foreground);
   --ink-soft: color-mix(in oklab, var(--foreground) 80%, var(--background));
   --hair: var(--border);
   --hair-soft: var(--separator);
-  --hover: var(--default);
 }
 
 html {
