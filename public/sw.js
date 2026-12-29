@@ -47,8 +47,8 @@ self.addEventListener('fetch', (event) => {
   // serve the cached shell instead of a blank wait.
   if (request.mode === 'navigate') {
     const NAV_TIMEOUT_MS = 3000;
-    // The two language pages have different HTML, so each keeps its own shell
-    const shellKey = new URL(request.url).pathname === '/zh' ? '/zh' : '/';
+    // Every page has different HTML, so each keeps its own copy (without form state)
+    const shellKey = new URL(request.url).pathname;
     event.respondWith(
       (async () => {
         const network = fetch(request).then((response) => {

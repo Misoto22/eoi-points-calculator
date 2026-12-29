@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Skeleton } from '@heroui/react';
@@ -71,7 +71,9 @@ function PageSkeleton({ heading, children }: HomeClientProps) {
 }
 
 const PageContent = ({ heading, children }: HomeClientProps) => {
-  const { t, ready } = useTranslation();
+  // No suspense, and no <Suspense> around this component: React streams a boundary this
+  // large as fallback plus hidden content, which would put the page's text in the HTML twice
+  const { t, ready } = useTranslation(undefined, { useSuspense: false });
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -127,6 +129,13 @@ const PageContent = ({ heading, children }: HomeClientProps) => {
     const io = new IntersectionObserver((entries) => setChipShown(!entries[0].isIntersecting), { threshold: 0.05 });
     io.observe(el);
     return () => io.disconnect();
+  }, [ready, mounted]);
+
+  // Sections only exist once the calculator has replaced the server shell, so the
+  // browser's own jump to a #section on page load finds nothing
+  useEffect(() => {
+    if (!ready || !mounted || !window.location.hash) return;
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   }, [ready, mounted]);
 
   const patchShared = useCallback((patch: Partial<SharedCriteria>) => {
@@ -322,9 +331,7 @@ export default function HomeClient({ heading, children }: HomeClientProps) {
     <ErrorBoundary>
       <MotionProvider>
         <main id="top" className="min-h-screen">
-          <Suspense fallback={<PageSkeleton heading={heading}>{children}</PageSkeleton>}>
-            <PageContent heading={heading}>{children}</PageContent>
-          </Suspense>
+          <PageContent heading={heading}>{children}</PageContent>
         </main>
       </MotionProvider>
     </ErrorBoundary>

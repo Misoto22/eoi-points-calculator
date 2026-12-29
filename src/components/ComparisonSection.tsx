@@ -35,16 +35,13 @@ import { compareTests, defaultExtras } from '@/lib/comparison';
 import type { NewTestExtras, Range } from '@/lib/comparison';
 import { findOccupation } from '@/lib/points';
 import type { JobAssessment, PlanningDates, SharedCriteria } from '@/lib/types';
-import { NEW_TEST_START, partnerEnglishLevels, partnerQualifications } from '@/data/pointsCriteria2027';
+import { HOME_AFFAIRS_URL, LEGISLATION_URL, NEW_TEST_START, partnerEnglishLevels, partnerQualifications } from '@/data/pointsCriteria2027';
 
 const START_MONTH = NEW_TEST_START.slice(0, 7);
 
 const SOURCES = [
-  { href: 'https://www.legislation.gov.au/F2026L01742', key: 'cmp.srcLaw' },
-  {
-    href: 'https://www.homeaffairs.gov.au/News-subsite/Pages/2026-Dec/new-skilled-visa-points-test-what-you-need-to-know.aspx',
-    key: 'cmp.srcHomeAffairs',
-  },
+  { href: LEGISLATION_URL, key: 'cmp.srcLaw' },
+  { href: HOME_AFFAIRS_URL, key: 'cmp.srcHomeAffairs' },
 ];
 
 const fmtRange = (r: Range) => (r.min === r.max ? String(r.min) : `${r.min}–${r.max}`);
