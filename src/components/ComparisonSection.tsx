@@ -9,7 +9,9 @@ import { compareTests, defaultExtras } from '@/lib/comparison';
 import type { NewTestExtras, Range } from '@/lib/comparison';
 import { findOccupation } from '@/lib/points';
 import type { JobAssessment, PlanningDates, SharedCriteria } from '@/lib/types';
-import { partnerEnglishLevels, partnerQualifications } from '@/data/pointsCriteria2027';
+import { NEW_TEST_START, partnerEnglishLevels, partnerQualifications } from '@/data/pointsCriteria2027';
+
+const START_MONTH = NEW_TEST_START.slice(0, 7);
 
 const SOURCES = [
   { href: 'https://www.legislation.gov.au/F2026L01742', key: 'cmp.srcLaw' },
@@ -101,11 +103,15 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
   const lang = i18n.language?.startsWith('zh') ? 'zh' : 'en';
   const [stored, setExtras] = useLocalStorage<NewTestExtras>('eoi-cmp-extras', defaultExtras);
   const extras = useMemo(() => ({ ...defaultExtras, ...stored }), [stored]);
+  // The new test cannot apply before its start month, so that is the default
+  const [basis, setBasis] = useLocalStorage<'start' | 'today'>('eoi-cmp-basis', 'start');
+  const beforeStart = today < START_MONTH;
+  const newAt = beforeStart && basis === 'start' ? START_MONTH : today;
   const [jobId, setJobId] = useState<string | null>(null);
 
   const comparisons = useMemo(
-    () => compareTests({ shared, jobs, dates, extras, at: today }),
-    [shared, jobs, dates, extras, today],
+    () => compareTests({ shared, jobs, dates, extras, at: today, newAt }),
+    [shared, jobs, dates, extras, today, newAt],
   );
 
   const index = Math.max(0, jobs.findIndex((j) => j.id === jobId));
@@ -151,6 +157,27 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
             </div>
           )}
 
+          {beforeStart && (
+            <div className="mt-5 max-w-[24em]">
+              <Choice
+                label={t('cmp.basis')}
+                value={basis}
+                onChange={(v) => {
+                  setBasis(v as 'start' | 'today');
+                  // The 24-month answer was given for the other date
+                  patch({ experience24: '' });
+                }}
+                options={[
+                  { value: 'start', label: t('cmp.basisStart') },
+                  { value: 'today', label: t('cmp.basisToday') },
+                ]}
+              />
+              {newAt !== today && (
+                <p className="mt-2 mb-0 text-[0.75rem] leading-[1.6]" style={{ color: 'var(--muted)' }}>{t('cmp.basisNote')}</p>
+              )}
+            </div>
+          )}
+
           <div className="grid gap-3 mt-[26px] sm:grid-cols-2">
             <ScoreCard label={t('cmp.oldTest')} value={{ min: base.old, max: base.old }} max={base.oldMax} />
             <ScoreCard label={t('cmp.newTest')} value={base.next} max={base.nextMax} />
@@ -174,7 +201,7 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
               <div className="grid gap-4 mt-3.5 sm:grid-cols-2">
                 {needs.experience && (
                   <Choice
-                    label={t('cmp.experience')}
+                    label={t(newAt === today ? 'cmp.experience' : 'cmp.experienceAtStart')}
                     value={extras.experience24}
                     onChange={(v) => patch({ experience24: v as NewTestExtras['experience24'] })}
                     options={[unanswered, { value: 'yes', label: t('cmp.yes') }, { value: 'no', label: t('cmp.no') }]}

@@ -137,6 +137,33 @@ describe('compareTests', () => {
   });
 });
 
+describe('scoring the new test at a later month', () => {
+  // Fictional applicant: turns 30 in March 2027, reaches 24 months of work in May 2027
+  const input = {
+    shared: { ...defaultSharedCriteria, partnerStatus: 'single' },
+    jobs: [job({ anzsco: '261313', ausWorkStart: '2025-05', overseasWork: '' })],
+    dates: { ...defaultPlanningDates, birth: '1997-03' },
+    extras: { ...defaultExtras, experience24: 'no' as const },
+    at: AT,
+  };
+
+  it('moves age and dated work for the new test only', () => {
+    const [now] = compareTests(input);
+    const [later] = compareTests({ ...input, newAt: '2027-07' });
+    expect(row(now, 'age').next.min).toBe(40);
+    expect(row(later, 'age').next.min).toBe(32);
+    expect(row(now, 'work').next.min).toBe(0);
+    expect(row(later, 'work').next.min).toBe(20);
+    expect(later.rows.map((r) => r.old)).toEqual(now.rows.map((r) => r.old));
+  });
+
+  it('does not extend work that has ended', () => {
+    const jobs = [{ ...input.jobs[0], ausWorkEnd: '2026-10' }];
+    const [later] = compareTests({ ...input, jobs, newAt: '2027-07' });
+    expect(row(later, 'work').next).toEqual({ min: 0, max: 0 });
+  });
+});
+
 describe('maximum scores', () => {
   it('old maximum matches the documented 130', () => {
     expect(OLD_BASE_MAX).toBe(GOAL_RANGE.max);

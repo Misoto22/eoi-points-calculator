@@ -250,7 +250,7 @@
   "pwaLater": "Not now",
   "cmp": {
     "title": "Current vs new points test",
-    "intro": "The new points test applies to subclass 189, 190 and 491 visa applications made on or after 1 July 2027. Both scores below use the answers you already gave, with your age and work experience as of today.",
+    "intro": "The new points test applies to subclass 189, 190 and 491 visa applications made on or after 1 July 2027. Both scores below use the answers you already gave, with the current test scored as of today.",
     "empty": "Fill in your age, English and other criteria above to see both scores here.",
     "assessment": "Assessment to compare",
     "oldTest": "Current test, before nomination",
@@ -294,6 +294,11 @@
     "visa": "Visa",
     "unpublished": "Nomination is worth 5 to 25 points under the new test, depending on the State or Territory's group. The groups, the priority skills requirement and any change to the pass mark were not published as of 29 December 2026, so those totals are shown as ranges. Skill levels follow ANZSCO 1.3. Sources:",
     "srcLaw": "Regulations F2026L01742",
-    "srcHomeAffairs": "Home Affairs announcement"
+    "srcHomeAffairs": "Home Affairs announcement",
+    "basis": "Score the new test as of",
+    "basisStart": "1 July 2027 (when it starts)",
+    "basisToday": "Today",
+    "basisNote": "Assumes work with no end month continues until then. Age and work experience only move with the date if you entered your birth month and work start months.",
+    "experienceAtStart": "By 1 July 2027, will you have at least 24 months of related work in the previous 10 years, in Australia and overseas combined?"
   }
 }

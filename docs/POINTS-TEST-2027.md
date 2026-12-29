@@ -25,6 +25,10 @@ The main form is unchanged. When an answer maps to several new values, the new s
 - **Work:** needs 24 months in 10 years at ANZSCO skill level 1 or 2. Australian and overseas work are pooled, because the new items do not distinguish them. The section asks a yes/no question when the form cannot decide.
 - **Partner:** now depends on qualification and English, asked in the section.
 
+## Scoring date
+
+The current test is scored as of today. The new test defaults to July 2027, its first applicable month, and can be switched to today. Only dated answers (birth month, work start and end) move with the date.
+
 ## To verify
 
 Skill levels come from a secondary source that uses New Zealand levels where they differ. Only some unit groups were checked against the ABS; see the header of `skillLevels.ts`.
