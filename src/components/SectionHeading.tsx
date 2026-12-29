@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { IconTile } from './Fact';
 import { Reveal, order } from './motion';
 
 interface SectionHeadingProps {
@@ -39,11 +40,14 @@ export default function SectionHeading({ icon: Icon, eyebrow, lead, tail, descri
 }
 
 /** Title and note at the top of a card inside the calculator window */
-export function CardHeading({ title, note }: { title: string; note?: string }) {
+export function CardHeading({ icon, title, note }: { icon: LucideIcon; title: string; note?: string }) {
   return (
-    <div>
-      <h2 className="m-0 text-base font-medium">{title}</h2>
-      {note && <p className="mt-1 mb-0 max-w-[42rem] text-sm leading-relaxed text-muted">{note}</p>}
+    <div className="flex items-center gap-3">
+      <IconTile icon={icon} />
+      <div className="min-w-0">
+        <h2 className="m-0 text-base leading-snug font-medium">{title}</h2>
+        {note && <p className="m-0 text-sm leading-normal text-muted">{note}</p>}
+      </div>
     </div>
   );
 }

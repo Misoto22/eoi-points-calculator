@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Skeleton } from '@heroui/react';
-import { Calculator, Plus } from 'lucide-react';
+import { BriefcaseBusiness, Calculator, Plus } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import Header from '@/components/Header';
@@ -234,7 +234,7 @@ const PageContent = ({ heading, children }: HomeClientProps) => {
 
                 <section id="assessments" className="mt-8">
                   <div className="px-3 pb-4 sm:px-6">
-                    <CardHeading title={t('sections.jobs')} note={t('jobsNote')} />
+                    <CardHeading icon={BriefcaseBusiness} title={t('sections.jobs')} note={t('jobsNote')} />
                   </div>
                   <AnimatePresence initial={false}>
                     {jobs.map((job, i) => (

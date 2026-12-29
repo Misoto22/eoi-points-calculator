@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@heroui/react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, Moon, Sun, X, Calculator, Scale } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import Hero from './Hero';
@@ -266,10 +266,12 @@ export default function Header() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
         >
-          <a href="#calculator" className={`${pill} h-12 bg-foreground px-5 text-background hover:opacity-85 sm:h-10`}>
+          <a href="#calculator" className={`${pill} gap-2 h-12 bg-foreground px-5 text-background hover:opacity-85 sm:h-10`}>
+            <Calculator aria-hidden="true" className="size-4" strokeWidth={2.2} />
             {t('heroStart')}
           </a>
-          <a href="#comparison" className={`${pill} h-12 bg-default px-5 text-default-foreground hover:bg-default-hover sm:h-10`}>
+          <a href="#comparison" className={`${pill} gap-2 h-12 bg-default px-5 text-default-foreground hover:bg-default-hover sm:h-10`}>
+            <Scale aria-hidden="true" className="size-4" strokeWidth={2.2} />
             {t('heroCompare')}
           </a>
         </m.div>

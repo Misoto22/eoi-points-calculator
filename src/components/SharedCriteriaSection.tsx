@@ -3,7 +3,9 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@heroui/react';
+import { UserRound } from 'lucide-react';
 import { CardHeading } from './SectionHeading';
+import { FACTOR_ICONS } from './icons';
 import SelectField from './SelectField';
 import CheckRow from './CheckRow';
 import SubMonthRow from './SubMonthRow';
@@ -11,11 +13,11 @@ import type { PlanningDates, SharedCriteria } from '@/lib/types';
 import { isYm } from '@/lib/types';
 import { ENGLISH_VALIDITY_MONTHS, addMonths, monthsBetween, naatiExpiryMonth } from '@/lib/timeline';
 import {
-  bonusGroups,
+  bonusFields,
   sharedBonusCriteria,
   sharedSelectCriteria,
 } from '@/data/pointsCriteria';
-import type { SharedBonusField, SharedSelectField } from '@/data/pointsCriteria';
+import type { SharedSelectField } from '@/data/pointsCriteria';
 
 interface SharedCriteriaSectionProps {
   shared: SharedCriteria;
@@ -49,12 +51,13 @@ function SharedCriteriaSection({
   return (
     <section id="criteria">
       <Card className="gap-7 rounded-[1.25rem] p-5 sm:p-6">
-        <CardHeading title={t('sections.shared')} note={t('sharedNote')} />
+        <CardHeading icon={UserRound} title={t('sections.shared')} note={t('sharedNote')} />
         <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
           {SELECT_FIELDS.map((field) => (
             <div key={field}>
               <SelectField
                 label={t(`fields.${field}`)}
+                icon={FACTOR_ICONS[field]}
                 placeholder={t('placeholder')}
                 options={sharedSelectCriteria[field].map((o) => ({
                   value: o.value,
@@ -87,32 +90,32 @@ function SharedCriteriaSection({
           ))}
         </div>
 
-        {bonusGroups.map((group) => (
-          <div key={group.id} role="group" aria-label={t(`groups.${group.id}`)}>
-            <h3 className="m-0 text-sm font-medium">{t(`groups.${group.id}`)}</h3>
-            <div className="mt-3 grid gap-2">
-              {group.items.map((name: SharedBonusField) => (
-                <div key={name}>
-                  <CheckRow
-                    label={t(`boxes.${name}`)}
-                    checked={shared[name]}
-                    points={sharedBonusCriteria[name]}
-                    onToggle={() => onPatch({ [name]: !shared[name] })}
+        <div role="group" aria-label={t('bonusCaps')}>
+          <h3 className="m-0 text-sm font-medium">{t('bonusCaps')}</h3>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {bonusFields.map((name) => (
+              <div key={name} className="flex flex-col">
+                <CheckRow
+                  label={t(`boxes.${name}`)}
+                  hint={t(`boxHints.${name}`)}
+                  icon={FACTOR_ICONS[name]}
+                  checked={shared[name]}
+                  points={sharedBonusCriteria[name]}
+                  onToggle={() => onPatch({ [name]: !shared[name] })}
+                />
+                {name === 'communityLanguage' && shared.communityLanguage && (
+                  <SubMonthRow
+                    label={t('tlCertShort')}
+                    value={dates.naatiCert}
+                    onChange={(v) => onDatesPatch({ naatiCert: v })}
+                    placeholder={t('tlPickMonth')}
+                    note={naatiNote}
                   />
-                  {name === 'communityLanguage' && shared.communityLanguage && (
-                    <SubMonthRow
-                      label={t('tlCertShort')}
-                      value={dates.naatiCert}
-                      onChange={(v) => onDatesPatch({ naatiCert: v })}
-                      placeholder={t('tlPickMonth')}
-                      note={naatiNote}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
+                )}
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </Card>
     </section>
   );

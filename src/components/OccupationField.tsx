@@ -3,8 +3,9 @@
 import { useMemo, useState } from 'react';
 import type { Key } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Chip, ComboBox, Input, Label, ListBox } from '@heroui/react';
-import { X } from 'lucide-react';
+import { Button, Chip, ComboBox, Input, ListBox } from '@heroui/react';
+import { IdCard, X } from 'lucide-react';
+import { FieldLabel } from './SelectField';
 import type { Occupation } from '@/data/occupations';
 import { occupations } from '@/data/occupations';
 import { findOccupation } from '@/lib/points';
@@ -72,7 +73,7 @@ export default function OccupationField({ anzsco, lang, onChange }: OccupationFi
       value={selected ? selected.anzsco : null}
       onChange={pick}
     >
-      <Label>{t('jobField')}</Label>
+      <FieldLabel icon={IdCard}>{t('jobField')}</FieldLabel>
       <div className="flex items-center gap-1">
         <ComboBox.InputGroup className="flex-1">
           <Input placeholder={t('jobSearch')} className="h-11" />

@@ -3,7 +3,8 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Chip, Disclosure } from '@heroui/react';
-import { Trash2 } from 'lucide-react';
+import { FileCheck2, Trash2 } from 'lucide-react';
+import { FACTOR_ICONS } from './icons';
 import SelectField from './SelectField';
 import CheckRow from './CheckRow';
 import MonthField from './MonthField';
@@ -114,6 +115,7 @@ function JobCard({
                   <div key={field}>
                     <SelectField
                       label={t(`fields.${field}`)}
+                      icon={FACTOR_ICONS[field]}
                       placeholder={t('placeholder')}
                       options={jobSelectCriteria[field].map((o) => ({
                         value: o.value,
@@ -144,6 +146,7 @@ function JobCard({
 
             <MonthField
               label={t('tlAssessDate')}
+              icon={FileCheck2}
               value={job.assessmentDate}
               onChange={(v) => patch({ assessmentDate: v })}
               note={assessmentNote}
@@ -151,6 +154,8 @@ function JobCard({
 
             <CheckRow
               label={t('pyLabel')}
+              hint={t('pyHint')}
+              icon={FACTOR_ICONS.professionalYear}
               checked={job.professionalYear}
               points={professionalYearPoints}
               onToggle={() => patch({ professionalYear: !job.professionalYear })}

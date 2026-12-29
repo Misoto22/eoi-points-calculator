@@ -2,7 +2,9 @@
 
 import { memo, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChartSpline } from 'lucide-react';
+import { CalendarPlus, CalendarX2, ChartSpline, TriangleAlert } from 'lucide-react';
+import { EmptyState, Note } from './Fact';
+import { EVENT_ICONS } from './icons';
 import FrameCard from './FrameCard';
 import SectionHeading from './SectionHeading';
 import { Reveal, order } from './motion';
@@ -61,9 +63,9 @@ function TimelineSection({ dates, jobs, timeline, goal, today }: TimelineSection
           drawable ? (
             <TimelineChart timeline={timeline} goal={goal} today={today} focusEventIndex={focusEvent} seriesLabels={seriesLabels} />
           ) : (
-            <p className={`m-0 py-14 text-center text-base leading-relaxed text-pretty ${over45 ? 'text-danger' : 'text-muted'}`}>
+            <EmptyState icon={over45 ? CalendarX2 : CalendarPlus} danger={over45}>
               {over45 ? t('tlOver45') : t('tlEmpty')}
-            </p>
+            </EmptyState>
           )
         }
       >
@@ -77,17 +79,33 @@ function TimelineSection({ dates, jobs, timeline, goal, today }: TimelineSection
                 const label = groupCauses(e.causes)
                   .map((g) => `${g.jobTags.length ? `${g.jobTags.join(' · ')} ` : ''}${t(g.labelKey, g.params ?? {})}`)
                   .join('　');
+                const Icon = EVENT_ICONS[e.causes[0].kind];
                 return (
                   <li
                     key={e.date}
                     onMouseEnter={() => setFocusEvent(i)}
                     style={order(i)}
-                    className={`reveal-item -mx-3 grid grid-cols-[1.25rem_4rem_1fr_auto_2rem] items-baseline gap-x-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-fill ${danger ? 'text-danger' : ''}`}
+                    className={`reveal-item -mx-3 grid grid-cols-[1.25rem_4rem_1fr_auto_2rem] items-center gap-x-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-fill ${danger ? 'text-danger' : ''}`}
                   >
                     <span className={`tabular-nums ${danger ? '' : 'text-muted'}`}>{i + 1}</span>
                     <span className={`text-xs tabular-nums ${danger ? '' : 'text-muted'}`}>{e.date}</span>
-                    <span className="min-w-0 leading-normal">{label}</span>
-                    <span className="tabular-nums">{e.warning ? '⚠' : e.delta === 0 ? '±0' : `${e.delta > 0 ? '+' : ''}${e.delta}`}</span>
+                    <span className="flex min-w-0 items-start gap-2.5 leading-normal">
+                      <Icon
+                        aria-hidden="true"
+                        className={`mt-[0.1875rem] size-4 flex-none ${danger ? '' : 'text-muted'}`}
+                        strokeWidth={2.2}
+                      />
+                      <span className="min-w-0">{label}</span>
+                    </span>
+                    <span className="tabular-nums">
+                      {e.warning ? (
+                        <TriangleAlert aria-hidden="true" className="size-4 self-center" />
+                      ) : e.delta === 0 ? (
+                        '±0'
+                      ) : (
+                        `${e.delta > 0 ? '+' : ''}${e.delta}`
+                      )}
+                    </span>
                     <span className="text-right font-medium tabular-nums text-foreground">{e.warning ? '' : e.scoreAfter}</span>
                   </li>
                 );
@@ -96,7 +114,7 @@ function TimelineSection({ dates, jobs, timeline, goal, today }: TimelineSection
             <hr className="my-4 border-0 border-t border-separator" />
           </>
         )}
-        <p className="m-0 text-xs leading-relaxed text-muted">{t('tlNote')}</p>
+        <Note>{t('tlNote')}</Note>
       </FrameCard>
     </section>
   );

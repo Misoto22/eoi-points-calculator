@@ -11,8 +11,8 @@
     "reference": "Reference",
     "timeline": "Score timeline"
   },
-  "sharedNote": "These belong to you as the applicant and apply to every assessment: age, English, qualification, partner status, plus STEM, Australian study, regional study and NAATI bonuses.",
-  "jobsNote": "An applicant may hold several skills assessments. Work experience and the Professional Year must relate to the nominated occupation, so they are entered per occupation.",
+  "sharedNote": "Shared by every assessment, whatever the occupation.",
+  "jobsNote": "Work experience and the Professional Year are entered per occupation.",
   "fields": {
     "age": "Age",
     "english": "English proficiency",
@@ -21,15 +21,11 @@
     "ausWork": "Australian work (related)",
     "overseasWork": "Overseas work (related)"
   },
-  "groups": {
-    "edu": "Education & training",
-    "lang": "Language"
-  },
   "boxes": {
-    "stem": "STEM / IT Masters by research or PhD at an Australian institution (2 yrs)",
-    "ausStudy": "Australian study (2 yrs full-time)",
-    "regionalStudy": "Regional study (2 yrs)",
-    "communityLanguage": "NAATI certification (CCL / Interpreter / Translator)"
+    "stem": "STEM research degree",
+    "ausStudy": "Australian study",
+    "regionalStudy": "Regional study",
+    "communityLanguage": "NAATI certification"
   },
   "options": {
     "age": {
@@ -83,7 +79,7 @@
   "chipOvs": "OS {{v}} yr",
   "addJob": "Add skills assessment",
   "noOccName": "No occupation selected",
-  "pyLabel": "Professional Year (Accounting / Eng / IT, related to this occupation)",
+  "pyLabel": "Professional Year",
   "occNo": "No matching occupations",
   "occHint": "MLTSSL = 189/190/491 · STSOL = 190/491 · ROL = 491 only",
   "occCount": "{{n}} of {{m}}",
@@ -126,16 +122,15 @@
   "pathNoState": "No state list",
   "pathNote": "189 requires an MLTSSL occupation. 190 requires state nomination (+5 pts) and accepts MLTSSL / STSOL. 491 requires state or family regional nomination (+15 pts) and accepts all lists including ROL. Every pathway needs 65+ points to lodge an EOI. Note: each state also keeps its own 190/491 occupation list — the tags on the right show which states can nominate your chosen occupation. See \"State list differences\" under Reference.",
   "statesTitle": "State list differences (190 / 491)",
-  "statesIntro": "Federal lists (MLTSSL / STSOL / ROL) are only the entry ticket: each state and territory keeps its own occupation list, selection method and extra requirements (residence, local work, higher English or points), adjusted through the year. 20,350 nomination places nationally in 2025–26. Once you pick an occupation, the states that can nominate it are tagged below.",
   "statesNote": "A 2025–26 snapshot — always check each state's official page.",
   "visit": "Website",
   "states": {
     "NSW": {
-      "how": "Separate 190 & 491 skills lists (no priority tiers)",
+      "how": "Separate 190 and 491 lists",
       "tip": "NSW work valued; ICT, health, engineering, construction first"
     },
     "VIC": {
-      "how": "No fixed list · ROI selection (Live in Melbourne)",
+      "how": "No fixed list, ROI selection",
       "tip": "Health, teaching, STEM prioritised; local work & study count"
     },
     "QLD": {
@@ -155,8 +150,8 @@
       "tip": "Usually 6–9 months of TAS work; settlement focus"
     },
     "ACT": {
-      "how": "ACT Nominated Migration Program Occupation List + Canberra Matrix",
-      "tip": "Canberra residence & work history required; mostly local invitees"
+      "how": "Nominated occupation list + Canberra Matrix",
+      "tip": "Canberra residence and work history required; mostly local invitees"
     },
     "NT": {
       "how": "Offshore MOL · onshore needs NT connection",
@@ -183,11 +178,9 @@
   "cardPreviewAlt": "EOI share card preview",
   "roundsTitle": "Recent invitation rounds (189)",
   "roundsDate": "Date",
-  "roundsVisa": "Visa",
   "roundsMin": "Trades floor",
   "roundsInv": "Invitations",
-  "roundsNote": "Subclass 189 now runs a few large, roughly quarterly rounds ranked by occupation. 65 points is only the floor for high-demand trades; professional, STEM and medical occupations typically needed 85–115 points in the same round.",
-  "tlNote": "The projection is generated from the months you enter next to each field above (birth, English test, work periods, assessment issue) — age-bracket drops, work milestones and credential expiries over the next 5 years. Work experience follows the 10-year window rule: an empty end month means the job is ongoing.",
+  "tlNote": "Projected from the months entered above. Work counts within a 10-year window, and a job with no end month is treated as ongoing.",
   "tlBirth": "Birth month",
   "tlTestShort": "Test month",
   "tlCertShort": "Credential month",
@@ -202,7 +195,7 @@
   "tlOngoing": "ongoing…",
   "jobEndSep": "to",
   "tlEndBeforeStart": "End month is before the start",
-  "tlDerived": "derived",
+  "tlDerived": "From dates",
   "tlExpiresOn": "{{authority}} · valid {{years}} yrs · expires {{date}}",
   "tlAuthorityNote": "{{authority}} · assessments valid {{years}} yrs",
   "tlEnglishExpires": "Expires {{date}} (valid 3 years)",
@@ -255,20 +248,20 @@
   "cmp": {
     "nav": "2027 test",
     "title": "Current vs new points test",
-    "intro": "The new points test applies to subclass 189, 190 and 491 visa applications made on or after 1 July 2027. Both scores below use the answers you already gave, with the current test scored as of today.",
+    "intro": "The new test applies to 189, 190 and 491 applications made on or after 1 July 2027. The current test is scored as of today.",
     "empty": "Fill in your age, English and other criteria above to see both scores here.",
     "assessment": "Assessment to compare",
-    "oldTest": "Current test, before nomination",
-    "newTest": "New test, before nomination",
+    "oldTest": "Current, before nomination",
+    "newTest": "New, before nomination",
     "share": "{{share}} of the maximum",
     "up": "Your score changes by {{delta}} points under the new test.",
     "down": "Your score changes by {{delta}} points under the new test.",
     "same": "Your score stays the same under the new test.",
     "unsure": "Your score changes by {{delta}} points under the new test, depending on the open questions below.",
-    "relative": "The new test has a higher maximum and most scores will rise, so a higher score does not mean an invitation is easier to get. Compare the share of the maximum as well.",
-    "refineTitle": "Add these details for a more precise new score",
-    "needBirth": "Enter your birth month: the new test uses narrower age bands.",
-    "needOccupation": "Choose an occupation: work points now depend on its ANZSCO skill level.",
+    "relative": "The new maximum is higher, so a higher score does not make an invitation easier to get. Compare the share of the maximum too.",
+    "refineTitle": "Add details for a closer result",
+    "needBirth": "Enter your birth month: the new age bands are narrower",
+    "needOccupation": "Choose an occupation: work points depend on its skill level",
     "experience": "Do you have at least 24 months of related work in the last 10 years, in Australia and overseas combined?",
     "partnerQualification": "Partner's highest qualification",
     "partnerEnglish": "Partner's English",
@@ -286,18 +279,17 @@
       "proficient": "Proficient",
       "superior": "Superior"
     },
-    "priority": "Assume I meet the priority skills requirement (education becomes 50 points). The occupations and conditions are not published yet, so this is hypothetical.",
+    "priority": "Assume I meet the priority skills requirement",
     "factors": "Change by factor",
     "factor": "Factor",
     "oldShort": "Current",
     "newShort": "New",
     "change": "Change",
     "work": "Work experience",
-    "removed": "removed",
-    "regionalNote": "new test: +5 for 190 / 491 only",
-    "visas": "Total by visa, including nomination",
+    "removed": "Removed",
+    "regionalNote": "+5 for 190 / 491 only",
+    "visas": "Total by visa, with nomination",
     "visa": "Visa",
-    "unpublished": "Nomination is worth 5 to 25 points under the new test, depending on the State or Territory's group. The groups, the priority skills requirement and any change to the pass mark were not published as of 29 December 2026, so those totals are shown as ranges. Skill levels follow ANZSCO 1.3. Sources:",
     "srcLaw": "Regulations F2026L01742",
     "srcHomeAffairs": "Home Affairs announcement",
     "shareLabel": "Share of maximum",
@@ -305,8 +297,15 @@
     "basis": "Score the new test as of",
     "basisStart": "1 July 2027 (when it starts)",
     "basisToday": "Today",
-    "basisNote": "Assumes work with no end month continues until then. Age and work experience only move with the date if you entered your birth month and work start months.",
-    "experienceAtStart": "By 1 July 2027, will you have at least 24 months of related work in the previous 10 years, in Australia and overseas combined?"
+    "basisNote": "Work with no end month is assumed to continue until then. Age and work only move with the date if you entered your birth month and work start months.",
+    "experienceAtStart": "By 1 July 2027, will you have at least 24 months of related work in the previous 10 years, in Australia and overseas combined?",
+    "priorityHint": "Education becomes 50 points. Occupations and conditions are not published yet, so this is hypothetical.",
+    "pendingTitle": "Not published yet",
+    "pendingDate": "As of 29 December 2026",
+    "pendingGroups": "State and Territory groups, worth 5 to 25 points",
+    "pendingPriority": "Priority skills occupations and conditions",
+    "pendingPass": "Any change to the pass mark",
+    "footnote": "Nomination points are therefore shown as ranges. Skill levels follow ANZSCO 1.3."
   },
   "head": {
     "comparison": {
@@ -329,5 +328,24 @@
   "themeDark": "Dark",
   "themeSystem": "System",
   "footNav": "Calculator",
-  "footLinks": "Links"
+  "footLinks": "Links",
+  "bonusCaps": "Bonus points",
+  "boxHints": {
+    "stem": "Masters or PhD in Australia, 2 years",
+    "ausStudy": "2 years full-time",
+    "regionalStudy": "2 years",
+    "communityLanguage": "CCL, interpreter or translator"
+  },
+  "pyHint": "Accounting, engineering or IT, related to this occupation",
+  "roundsFacts": {
+    "cadence": "A few large rounds a year, ranked by occupation",
+    "floor": "65 points is only the floor for high-demand trades",
+    "typical": "Professional, STEM and medical roles typically needed 85–115"
+  },
+  "statesFacts": {
+    "lists": "Federal lists are only the entry ticket; each state keeps its own",
+    "extra": "Residence, local work, higher English or points may be required",
+    "places": "20,350 places nationally in 2025–26, adjusted through the year"
+  },
+  "statesPick": "Choose an occupation to see which states can nominate it. Overview for 2025–26; check each state's official page."
 }

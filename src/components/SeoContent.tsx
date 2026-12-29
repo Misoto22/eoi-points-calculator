@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChartSpline, CircleHelp, Files, ListChecks, Route } from 'lucide-react';
+import { ChartSpline, ChevronDown, CircleHelp, Files, ListChecks, Route } from 'lucide-react';
+import { IconTile } from './Fact';
 import { Reveal, order } from './motion';
 import { LANG_PATHS } from '@/lib/seo';
 import type { SiteLang } from '@/lib/seo';
@@ -85,9 +86,12 @@ export default function SeoContent({ lang: serverLang }: { lang: SiteLang }) {
   const lang: SiteLang = mounted && i18n.language ? (i18n.language.startsWith('zh') ? 'zh' : 'en') : serverLang;
   const { heading, entries, other } = CONTENT[lang];
   return (
-    <section lang={lang === 'zh' ? 'zh-Hans' : 'en'} className="mt-32">
+    <section
+      lang={lang === 'zh' ? 'zh-Hans' : 'en'}
+      className="mt-32 grid items-start gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]"
+    >
       <Reveal>
-        <h2 className="headline m-0 text-center text-[clamp(2.125rem,4vw,3rem)] leading-none">
+        <h2 className="headline m-0 text-[clamp(2.125rem,4vw,3rem)] leading-none">
           <span className="reveal-line">
             <span>{heading[0]}</span>
           </span>{' '}
@@ -95,32 +99,40 @@ export default function SeoContent({ lang: serverLang }: { lang: SiteLang }) {
             <span className="headline-tail mt-0.5">{heading[1]}</span>
           </span>
         </h2>
+        {/* A real link so crawlers find the other language; the handler only stores
+            the choice (changeLanguage would re-render and swap href mid-click) */}
+        <a
+          href={LANG_PATHS[other.lang]}
+          hrefLang={other.hrefLang}
+          onClick={() => i18n.services.languageDetector?.cacheUserLanguage(other.lang)}
+          lang={other.hrefLang}
+          className="mt-6 inline-block text-sm text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+        >
+          {other.label}
+        </a>
       </Reveal>
-      <Reveal className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-        {entries.map(({ q, a }, i) => {
-          const Icon = ICONS[i];
-          return (
-            <div key={q} className="reveal-item" style={order(i)}>
-              <span className="grid size-10 place-items-center rounded-xl bg-default" aria-hidden="true">
-                <Icon className="size-4" strokeWidth={2.4} />
-              </span>
-              <h3 className="mt-5 mb-0 text-base font-medium">{q}</h3>
-              <p className="mt-2 mb-0 max-w-[60rem] text-sm leading-relaxed text-muted">{a}</p>
-            </div>
-          );
-        })}
+      {/* Native <details>: the answers are in the HTML, and open without JavaScript */}
+      <Reveal className="grid gap-2 lg:row-span-2">
+        {entries.map(({ q, a }, i) => (
+          <details
+            key={q}
+            name="faq"
+            open={i === 0}
+            className="faq reveal-item group rounded-[1.25rem] bg-surface shadow-surface"
+            style={order(i)}
+          >
+            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-[1.25rem] px-4 py-3.5 outline-none focus-visible:ring-2 focus-visible:ring-focus sm:px-5 [&::-webkit-details-marker]:hidden">
+              <IconTile icon={ICONS[i]} className="bg-default text-default-foreground" />
+              <h3 className="m-0 min-w-0 flex-1 text-base leading-snug font-medium">{q}</h3>
+              <ChevronDown
+                aria-hidden="true"
+                className="size-4 flex-none text-muted transition-transform duration-300 ease-out group-open:rotate-180"
+              />
+            </summary>
+            <p className="m-0 pr-5 pb-5 pl-[3.75rem] text-sm leading-relaxed text-pretty text-muted sm:pl-16">{a}</p>
+          </details>
+        ))}
       </Reveal>
-      {/* A real link so crawlers find the other language; the handler only stores
-          the choice (changeLanguage would re-render and swap href mid-click) */}
-      <a
-        href={LANG_PATHS[other.lang]}
-        hrefLang={other.hrefLang}
-        onClick={() => i18n.services.languageDetector?.cacheUserLanguage(other.lang)}
-        lang={other.hrefLang}
-        className="mx-auto mt-12 block w-fit text-sm text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
-      >
-        {other.label}
-      </a>
     </section>
   );
 }

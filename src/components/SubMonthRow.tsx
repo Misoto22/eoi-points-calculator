@@ -1,5 +1,6 @@
 'use client';
 
+import { CalendarDays } from 'lucide-react';
 import MonthPicker from './MonthPicker';
 
 interface SubMonthRowProps {
@@ -28,6 +29,7 @@ export default function SubMonthRow({
   const showEnd = onEndChange !== undefined && value !== '';
   return (
     <div className="mt-1 flex flex-wrap items-center gap-x-1 px-1 text-xs text-muted">
+      <CalendarDays aria-hidden="true" className="mr-0.5 size-3.5 flex-none" strokeWidth={2.2} />
       <span className="flex-none">{label}</span>
       <MonthPicker value={value} onChange={onChange} placeholder={placeholder} inline label={label} />
       {showEnd && (

@@ -4,7 +4,9 @@ import { memo, useMemo } from 'react';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Chip, Disclosure, Meter, NumberField } from '@heroui/react';
-import { Check, ImageDown, Link2, RotateCcw } from 'lucide-react';
+import { ChartNoAxesColumn, Check, Flag, ImageDown, Link2, Minus, RotateCcw, Route, Target, X } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { FACTOR_ICONS } from './icons';
 import ScoreNumber from './ScoreNumber';
 import { Roll, Swap, order } from './motion';
 import type { Evaluation, PathwayResult } from '@/lib/points';
@@ -45,10 +47,10 @@ function presentPath(p: PathwayResult): { statusKey: string; totalText: string; 
   return { statusKey: 'pathOk', totalText: String(p.total), tone: 'ok' };
 }
 
-const TONE_STYLE: Record<PathTone, { tile: string; status: string }> = {
-  ok: { tile: 'bg-success-soft', status: 'text-success-soft-foreground' },
-  low: { tile: 'bg-fill', status: 'text-danger' },
-  muted: { tile: 'bg-fill text-muted', status: 'text-muted' },
+const TONE_STYLE: Record<PathTone, { tile: string; status: string; icon: LucideIcon }> = {
+  ok: { tile: 'bg-success-soft', status: 'text-success-soft-foreground', icon: Check },
+  low: { tile: 'bg-fill', status: 'text-danger', icon: X },
+  muted: { tile: 'bg-fill text-muted', status: 'text-muted', icon: Minus },
 };
 
 /**
@@ -99,7 +101,10 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
           </span>
 
           <div>
-            <p className="m-0 text-sm font-medium">{t('totalCaps')}</p>
+            <p className="m-0 flex items-center gap-2 text-sm font-medium">
+              <ChartNoAxesColumn aria-hidden="true" className="size-4 text-accent" strokeWidth={2.4} />
+              {t('totalCaps')}
+            </p>
             <div className="mt-3 flex items-baseline gap-2">
               <ScoreNumber value={total} />
               <span className="text-sm text-muted">{t('points')}</span>
@@ -107,7 +112,10 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
             <Chip className="mt-4" variant="soft" color={goalReached ? 'success' : total >= MIN_POINTS ? 'accent' : 'default'}>
               <Swap id={statusLine}>{statusLine}</Swap>
             </Chip>
-            <p className="mt-3 mb-0 text-sm leading-normal text-muted">{bestPathLine}</p>
+            <p className="mt-3 mb-0 flex items-start gap-2 text-sm leading-normal text-muted">
+              <Route aria-hidden="true" className="mt-[0.1875rem] size-4 flex-none" strokeWidth={2.2} />
+              {bestPathLine}
+            </p>
           </div>
 
           <div>
@@ -127,11 +135,13 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
               )}
             </div>
             <div className="mt-4 flex items-center justify-between gap-3 text-sm">
-              <span className="text-muted">
+              <span className="flex items-center gap-1.5 text-muted">
+                <Flag aria-hidden="true" className="size-3.5" strokeWidth={2.2} />
                 {t('minimum')} {MIN_POINTS}
               </span>
               <div className="flex items-center gap-2">
-                <span aria-hidden="true" className="text-muted">
+                <span aria-hidden="true" className="flex items-center gap-1.5 text-muted">
+                  <Target className="size-3.5" strokeWidth={2.2} />
                   {t('goal')}
                 </span>
                 <NumberField
@@ -169,14 +179,18 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
                   {je.pathways.map((p) => {
                     const pres = presentPath(p);
                     const tone = TONE_STYLE[pres.tone];
+                    const StatusIcon = tone.icon;
                     return (
                       <div key={p.code} className={`rounded-xl px-3 py-2.5 transition-colors duration-300 ${tone.tile}`}>
                         <div className="text-xs text-muted tabular-nums">{p.code}</div>
                         <div className="mt-0.5 font-display text-xl font-medium tabular-nums">
                           {pres.totalText === '—' ? '—' : <Roll value={p.total} />}
                         </div>
-                        <div className={`text-xs leading-tight ${tone.status}`}>
-                          <Swap id={pres.statusKey}>{t(pres.statusKey)}</Swap>
+                        <div className={`mt-0.5 text-xs leading-tight ${tone.status}`}>
+                          <Swap id={pres.statusKey} className="!flex items-start gap-1">
+                            <StatusIcon aria-hidden="true" className="mt-px size-3 flex-none" strokeWidth={3} />
+                            {t(pres.statusKey)}
+                          </Swap>
                         </div>
                       </div>
                     );
@@ -198,12 +212,18 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
               <Disclosure.Content>
                 <Disclosure.Body className="-mx-2 pt-1 -mb-2">
                   <dl className="m-0 grid gap-2 text-sm">
-                    {sharedRows.map((r) => (
-                      <div key={r.key} className="flex justify-between gap-4">
-                        <dt className="text-muted">{r.label}</dt>
-                        <dd className="m-0 tabular-nums">{r.value}</dd>
-                      </div>
-                    ))}
+                    {sharedRows.map((r) => {
+                      const Icon = FACTOR_ICONS[r.key];
+                      return (
+                        <div key={r.key} className="flex items-center justify-between gap-4">
+                          <dt className="flex items-center gap-2 text-muted">
+                            <Icon aria-hidden="true" className="size-4" strokeWidth={2.2} />
+                            {r.label}
+                          </dt>
+                          <dd className="m-0 tabular-nums">{r.value}</dd>
+                        </div>
+                      );
+                    })}
                   </dl>
                 </Disclosure.Body>
               </Disclosure.Content>
