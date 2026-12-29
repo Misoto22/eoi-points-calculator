@@ -29,7 +29,7 @@ function card(score: number, lang: 'zh' | 'en', occ: string[], eligible: string[
         {occ.map((name) => (
           <span key={name} style={{ fontSize: 30, color: C.soft, borderTop: `1px solid ${C.hair}`, paddingTop: 10 }}>{name}</span>
         ))}
-        <span style={{ fontSize: 20, color: C.muted, marginTop: 12 }}>eoi-points-calculator.vercel.app</span>
+        <span style={{ fontSize: 20, color: C.muted, marginTop: 12 }}>eoi-calculator.misoto22.com</span>
       </div>
     </div>
   );

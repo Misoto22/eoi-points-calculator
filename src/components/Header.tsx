@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, ToggleButton, ToggleButtonGroup } from '@heroui/react';
 import { Moon, Sun } from 'lucide-react';
 import * as m from 'motion/react-m';
-import HeroTitle from './HeroTitle';
+import Hero from './Hero';
 import { EASE_OUT } from './motion';
 import { useTheme } from './ThemeProvider';
 
@@ -113,11 +113,9 @@ export default function Header() {
     // position:sticky can pin it for the whole page, not just the header.
     <>
       <NavBar />
-      <header className="mx-auto max-w-[60rem] px-5 pt-20 pb-20 text-center sm:pt-28 sm:pb-24">
-        <HeroTitle title={t('title')} sweep />
-        <p className="mx-auto mt-6 mb-0 max-w-[36rem] text-base leading-relaxed text-pretty text-muted sm:text-lg">{t('subtitle')}</p>
+      <Hero title={t('title')} subtitle={t('subtitle')} sweep>
         <m.div
-          className="mt-9 flex flex-wrap justify-center gap-3"
+          className="flex flex-wrap justify-center gap-3"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
@@ -125,7 +123,7 @@ export default function Header() {
           <a href="#criteria" className={`${heroLinkBase} bg-foreground text-background hover:opacity-85`}>{t('heroStart')}</a>
           <a href="#reference" className={`${heroLinkBase} bg-default text-default-foreground hover:bg-default-hover`}>{t('heroReference')}</a>
         </m.div>
-      </header>
+      </Hero>
     </>
   );
 }

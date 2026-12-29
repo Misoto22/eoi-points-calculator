@@ -95,4 +95,4 @@ Deployment runs **through the GitHub Actions pipeline** (`.github/workflows/ci.y
 deployments. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the one-time secret setup
 (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`).
 
-- Production: [https://eoi-points-calculator.vercel.app](https://eoi-points-calculator.vercel.app)
+- Production: [https://eoi-calculator.misoto22.com](https://eoi-calculator.misoto22.com) (Chinese: [/zh](https://eoi-calculator.misoto22.com/zh))

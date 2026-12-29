@@ -1,12 +1,14 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Skeleton } from '@heroui/react';
 import { Plus } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import Header from '@/components/Header';
+import Hero from '@/components/Hero';
 import SectionHeading from '@/components/SectionHeading';
 import SharedCriteriaSection from '@/components/SharedCriteriaSection';
 import JobCard from '@/components/JobCard';
@@ -27,15 +29,33 @@ import { mergeQueryString, persistState, readInitialState } from '@/lib/urlState
 import { GOAL_RANGE, MAX_JOBS } from '@/data/pointsCriteria';
 import '@/app/i18n/client';
 
-function PageSkeleton() {
+interface HomeClientProps {
+  /** Server-rendered h1 and subtitle; must match the client `title` / `subtitle` strings */
+  heading: { title: string; subtitle: string };
+  /** Server-rendered content shown between the calculator and the footer */
+  children?: ReactNode;
+}
+
+// This is what the server sends and what crawlers without JavaScript read, so
+// it carries the real heading and the page's text content.
+function PageSkeleton({ heading, children }: HomeClientProps) {
   return (
-    <div className="mx-auto max-w-[75rem] px-5 pt-40">
-      <Skeleton className="mx-auto h-14 w-3/4 max-w-[42rem] rounded-2xl" />
-      <Skeleton className="mx-auto mt-6 h-5 w-1/2 max-w-[26rem] rounded-lg" />
-      <div className="mt-28 grid gap-10 wide:grid-cols-[minmax(0,1fr)_25rem]">
-        <Skeleton className="h-96 rounded-3xl" />
-        <Skeleton className="h-96 rounded-3xl" />
+    <div className="relative isolate overflow-x-clip">
+      <div className="hero-glow" aria-hidden="true" />
+      {/* Full viewport height keeps `children` below the fold, so swapping in
+          the taller calculator causes no visible layout shift */}
+      <div className="min-h-screen">
+        {/* Same height as the nav bar, so the headline stays put on swap */}
+        <div style={{ height: 'calc(68px + env(safe-area-inset-top, 0px))' }} />
+        <Hero title={heading.title} subtitle={heading.subtitle}>
+          <div className="h-12" />
+        </Hero>
+        <div className="mx-auto grid max-w-[75rem] gap-10 px-5 wide:grid-cols-[minmax(0,1fr)_25rem]">
+          <Skeleton className="h-96 rounded-3xl" />
+          <Skeleton className="h-96 rounded-3xl" />
+        </div>
       </div>
+      <div className="mx-auto max-w-[75rem] px-5">{children}</div>
     </div>
   );
 }
@@ -46,7 +66,7 @@ const FOOTER_LINKS = [
   { href: 'https://misoto22.com/r/eoi', label: 'Website' },
 ];
 
-const PageContent = () => {
+const PageContent = ({ heading, children }: HomeClientProps) => {
   const { t, ready } = useTranslation();
 
   const [mounted, setMounted] = useState(false);
@@ -164,7 +184,7 @@ const PageContent = () => {
     else window.scrollTo(target);
   }, []);
 
-  if (!ready || !mounted) return <PageSkeleton />;
+  if (!ready || !mounted) return <PageSkeleton heading={heading}>{children}</PageSkeleton>;
 
   const chipVisible = chipShown && bareScore > 0 && !exportOpen;
 
@@ -267,6 +287,8 @@ const PageContent = () => {
 
         <ReferenceSection evaluation={evaluation} />
 
+        {children}
+
         <footer className="mt-24 flex flex-col gap-5 border-t border-separator pt-8 pb-28 text-sm wide:pb-12 text-muted">
           <p className="m-0 max-w-[60rem] leading-relaxed">{t('disclaimer')}</p>
           <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -301,13 +323,13 @@ const PageContent = () => {
   );
 };
 
-export default function HomeClient() {
+export default function HomeClient({ heading, children }: HomeClientProps) {
   return (
     <ErrorBoundary>
       <MotionProvider>
         <main className="min-h-screen">
-          <Suspense fallback={<PageSkeleton />}>
-            <PageContent />
+          <Suspense fallback={<PageSkeleton heading={heading}>{children}</PageSkeleton>}>
+            <PageContent heading={heading}>{children}</PageContent>
           </Suspense>
         </main>
       </MotionProvider>
