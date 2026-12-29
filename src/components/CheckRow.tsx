@@ -2,6 +2,7 @@
 
 import { Checkbox } from '@heroui/react';
 import { pointsTag } from './SelectField';
+import { Swap } from './motion';
 
 interface CheckRowProps {
   label: string;
@@ -16,7 +17,7 @@ export default function CheckRow({ label, checked, points, onToggle }: CheckRowP
     <Checkbox
       isSelected={checked}
       onChange={onToggle}
-      className={`w-full rounded-2xl transition-colors duration-200 ${checked ? 'bg-accent-soft' : 'bg-fill hover:bg-fill-hover'}`}
+      className={`w-full rounded-2xl transition-[background-color,transform] duration-200 active:scale-[0.99] ${checked ? 'bg-accent-soft' : 'bg-fill hover:bg-fill-hover'}`}
     >
       <Checkbox.Content className="flex w-full items-start gap-3 px-4 py-3.5 font-normal">
         <Checkbox.Control className="mt-0.5 rounded-[5px] before:rounded-[5px]">
@@ -25,7 +26,7 @@ export default function CheckRow({ label, checked, points, onToggle }: CheckRowP
         <span className="flex-1 text-sm leading-normal">{label}</span>
         {points !== undefined && (
           <span className={`mt-px flex-none text-xs leading-5 tabular-nums ${checked ? 'font-medium text-accent-soft-foreground' : 'text-muted'}`}>
-            {pointsTag(points)}
+            <Swap id={String(checked)}>{pointsTag(points)}</Swap>
           </span>
         )}
       </Checkbox.Content>

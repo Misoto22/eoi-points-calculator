@@ -204,7 +204,7 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
             <path d={s.d} fill="none" stroke="var(--accent)" strokeWidth={focusLine === i ? 2.6 : 2.2} strokeLinejoin="round" strokeDasharray={DASHES[i % DASHES.length]} />
             {s.dots.map((dot, k) => (
               <g key={k}>
-                <circle cx={dot.ex} cy={dot.ey} r="3.5" fill={dot.up ? 'var(--accent)' : 'var(--background)'} stroke={dot.up ? 'var(--accent)' : 'var(--danger)'} strokeWidth="1.5" />
+                <m.circle initial={{ scale: 0 }} animate={{ scale: inView ? 1 : 0 }} transition={{ type: 'spring', stiffness: 420, damping: 18, delay: 0.25 + 0.6 * ((dot.ex - PL) / (W - PL)) }} cx={dot.ex} cy={dot.ey} r="3.5" fill={dot.up ? 'var(--accent)' : 'var(--background)'} stroke={dot.up ? 'var(--accent)' : 'var(--danger)'} strokeWidth="1.5" />
                 <line x1={dot.ex} y1={dot.ey + 5} x2={dot.ex} y2={AXIS} stroke="var(--hair)" strokeWidth="0.55" />
               </g>
             ))}

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Card, Chip, Disclosure, Meter, NumberField } from '@heroui/react';
 import { Check, ImageDown, Link2, RotateCcw } from 'lucide-react';
 import ScoreNumber from './ScoreNumber';
+import { Roll, Swap, order } from './motion';
 import type { Evaluation, PathwayResult } from '@/lib/points';
 import type { SharedCriteria } from '@/lib/types';
 import { suggestionsFor } from '@/lib/suggestions';
@@ -24,7 +25,14 @@ interface ResultsBandProps {
 }
 
 const SHARED_ROW_ORDER = [
-  'age', 'english', 'education', 'stem', 'ausStudy', 'regionalStudy', 'communityLanguage', 'partnerStatus',
+  'age',
+  'english',
+  'education',
+  'stem',
+  'ausStudy',
+  'regionalStudy',
+  'communityLanguage',
+  'partnerStatus',
 ] as const;
 
 type PathTone = 'ok' | 'low' | 'muted';
@@ -47,9 +55,7 @@ const TONE_STYLE: Record<PathTone, { tile: string; status: string }> = {
  * Results card — the single results view on every breakpoint:
  * inline on narrow screens, the sticky right panel on wide ones.
  */
-function ResultsBand({
-  evaluation, shared, goal, onGoalChange, onOpenExport, onCopyLink, copied, onReset, bandRef,
-}: ResultsBandProps) {
+function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onCopyLink, copied, onReset, bandRef }: ResultsBandProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language?.startsWith('zh') ? 'zh' : 'en';
 
@@ -70,9 +76,11 @@ function ResultsBand({
     bestPathLine = `${t('bestPathPrefix')}: ${occName} · ${evaluation.best.code}`;
   }
 
-  const sharedRows = SHARED_ROW_ORDER
-    .filter((k) => evaluation.shared[k] > 0)
-    .map((k) => ({ key: k, label: t(`bd.${k}`), value: evaluation.shared[k] }));
+  const sharedRows = SHARED_ROW_ORDER.filter((k) => evaluation.shared[k] > 0).map((k) => ({
+    key: k,
+    label: t(`bd.${k}`),
+    value: evaluation.shared[k],
+  }));
 
   const suggestions = useMemo(() => {
     const all = suggestionsFor(evaluation, shared, goal);
@@ -86,7 +94,9 @@ function ResultsBand({
         {/* With several assessments the card outgrows the viewport; scroll inside it */}
         <Card className="gap-6 rounded-[1.25rem] p-5 sm:p-6 wide:scrollbar wide:max-h-[calc(100dvh-7.5rem)] wide:overflow-y-auto">
           {/* Announce the settled score (not the rolling number) to screen readers */}
-          <span className="sr-only" role="status" aria-live="polite">{t('srTotal', { n: total })}</span>
+          <span className="sr-only" role="status" aria-live="polite">
+            {t('srTotal', { n: total })}
+          </span>
 
           <div>
             <p className="m-0 text-sm font-medium">{t('totalCaps')}</p>
@@ -95,19 +105,14 @@ function ResultsBand({
               <span className="text-sm text-muted">{t('points')}</span>
             </div>
             <Chip className="mt-4" variant="soft" color={goalReached ? 'success' : total >= MIN_POINTS ? 'accent' : 'default'}>
-              {statusLine}
+              <Swap id={statusLine}>{statusLine}</Swap>
             </Chip>
             <p className="mt-3 mb-0 text-sm leading-normal text-muted">{bestPathLine}</p>
           </div>
 
           <div>
             <div className="relative">
-              <Meter
-                aria-label={t('totalCaps')}
-                value={Math.min(total, goal)}
-                maxValue={goal}
-                color={goalReached ? 'success' : 'accent'}
-              >
+              <Meter aria-label={t('totalCaps')} value={Math.min(total, goal)} maxValue={goal} color={goalReached ? 'success' : 'accent'}>
                 <Meter.Track className="rounded-full">
                   <Meter.Fill className="rounded-full duration-700" />
                 </Meter.Track>
@@ -122,9 +127,13 @@ function ResultsBand({
               )}
             </div>
             <div className="mt-4 flex items-center justify-between gap-3 text-sm">
-              <span className="text-muted">{t('minimum')} {MIN_POINTS}</span>
+              <span className="text-muted">
+                {t('minimum')} {MIN_POINTS}
+              </span>
               <div className="flex items-center gap-2">
-                <span aria-hidden="true" className="text-muted">{t('goal')}</span>
+                <span aria-hidden="true" className="text-muted">
+                  {t('goal')}
+                </span>
                 <NumberField
                   aria-label={t('goal')}
                   variant="secondary"
@@ -132,7 +141,9 @@ function ResultsBand({
                   minValue={GOAL_RANGE.min}
                   maxValue={GOAL_RANGE.max}
                   step={GOAL_RANGE.step}
-                  onChange={(v) => { if (!Number.isNaN(v)) onGoalChange(v); }}
+                  onChange={(v) => {
+                    if (!Number.isNaN(v)) onGoalChange(v);
+                  }}
                 >
                   <NumberField.Group>
                     <NumberField.DecrementButton aria-label={t('goalDec')} />
@@ -161,8 +172,12 @@ function ResultsBand({
                     return (
                       <div key={p.code} className={`rounded-xl px-3 py-2.5 transition-colors duration-300 ${tone.tile}`}>
                         <div className="text-xs text-muted tabular-nums">{p.code}</div>
-                        <div className="mt-0.5 font-display text-xl font-medium tabular-nums">{pres.totalText}</div>
-                        <div className={`text-xs leading-tight ${tone.status}`}>{t(pres.statusKey)}</div>
+                        <div className="mt-0.5 font-display text-xl font-medium tabular-nums">
+                          {pres.totalText === '—' ? '—' : <Roll value={p.total} />}
+                        </div>
+                        <div className={`text-xs leading-tight ${tone.status}`}>
+                          <Swap id={pres.statusKey}>{t(pres.statusKey)}</Swap>
+                        </div>
                       </div>
                     );
                   })}
@@ -199,9 +214,11 @@ function ResultsBand({
             <div>
               <h3 className="m-0 text-sm font-medium">{t('suggestionCaps')}</h3>
               <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
-                {suggestions.map((s) => (
-                  <li key={s.key} className="flex items-start gap-2.5 text-sm leading-normal text-muted">
-                    <Chip size="sm" variant="soft" color="accent" className="mt-px min-w-9 justify-center tabular-nums">+{s.points}</Chip>
+                {suggestions.map((s, i) => (
+                  <li key={s.key} style={order(i)} className="list-enter flex items-start gap-2.5 text-sm leading-normal text-muted">
+                    <Chip size="sm" variant="soft" color="accent" className="mt-px min-w-9 justify-center tabular-nums">
+                      +{s.points}
+                    </Chip>
                     {t(`sug.${s.key}`)}
                   </li>
                 ))}
@@ -215,7 +232,9 @@ function ResultsBand({
               {t('exportBtn')}
             </Button>
             <Button variant="tertiary" className="px-3" onPress={onCopyLink}>
-              {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+              <Swap id={String(copied)} className="!grid">
+                {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+              </Swap>
               {copied ? t('copied') : t('copyLink')}
             </Button>
             {total > 0 && (

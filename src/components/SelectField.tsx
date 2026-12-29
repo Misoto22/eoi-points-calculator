@@ -1,6 +1,7 @@
 'use client';
 
 import { Label, ListBox, Select } from '@heroui/react';
+import { Swap } from './motion';
 
 export interface SelectOption {
   value: string;
@@ -45,7 +46,7 @@ export default function SelectField({ label, placeholder, options, value, onPick
             <span className="flex items-center justify-between gap-3">
               <span>{selected.label}</span>
               {selected.points !== undefined && (
-                <span className="flex-none text-xs tabular-nums text-muted">{pointsTag(selected.points)}</span>
+                <Swap id={selected.value} className="flex-none text-xs tabular-nums text-muted">{pointsTag(selected.points)}</Swap>
               )}
             </span>
           ) : placeholder}

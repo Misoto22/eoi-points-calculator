@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { Reveal, order } from './motion';
 
 interface SectionHeadingProps {
   icon: LucideIcon;
@@ -13,19 +14,27 @@ interface SectionHeadingProps {
 /** Page-level section opener: eyebrow, two-tone headline, description on the right */
 export default function SectionHeading({ icon: Icon, eyebrow, lead, tail, description }: SectionHeadingProps) {
   return (
-    <div className="grid items-end gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,1fr)_23rem]">
+    <Reveal className="grid items-end gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,1fr)_23rem]">
       <div>
-        <p className="m-0 flex items-center gap-2.5 text-base font-medium">
+        <p className="reveal-item m-0 flex items-center gap-2.5 text-base font-medium">
           <Icon aria-hidden="true" className="size-[1.125rem] text-accent" strokeWidth={2.4} />
           {eyebrow}
         </p>
         <h2 className="headline mt-4 mb-0 text-[clamp(2.125rem,4vw,3rem)] leading-none">
-          <span className="block">{lead}</span>
-          <span className="headline-tail mt-0.5 block">{tail}</span>
+          <span className="reveal-line" style={order(1)}>
+            <span>{lead}</span>
+          </span>
+          <span className="reveal-line" style={order(2)}>
+            <span className="headline-tail mt-0.5">{tail}</span>
+          </span>
         </h2>
       </div>
-      {description && <p className="m-0 text-base leading-relaxed text-pretty text-muted">{description}</p>}
-    </div>
+      {description && (
+        <p className="reveal-item m-0 text-base leading-relaxed text-pretty text-muted" style={order(4)}>
+          {description}
+        </p>
+      )}
+    </Reveal>
   );
 }
 

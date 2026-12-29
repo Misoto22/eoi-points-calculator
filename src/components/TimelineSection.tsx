@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ChartSpline } from 'lucide-react';
 import FrameCard from './FrameCard';
 import SectionHeading from './SectionHeading';
-import { RevealSection } from './motion';
+import { Reveal, order } from './motion';
 import { groupCauses, monthsBetween } from '@/lib/timeline';
 import type { TimelineResult } from '@/lib/timeline';
 import TimelineChart from './TimelineChart';
@@ -46,7 +46,7 @@ function TimelineSection({ dates, jobs, timeline, goal, today }: TimelineSection
   const drawable = !over45 && hasAnyDate && timeline.events.length > 0;
 
   return (
-    <RevealSection id="timeline" className="mt-32">
+    <section id="timeline" className="mt-32">
       <SectionHeading
         icon={ChartSpline}
         eyebrow={t('sections.timeline')}
@@ -71,7 +71,7 @@ function TimelineSection({ dates, jobs, timeline, goal, today }: TimelineSection
           <>
             {/* Event legend: numbers match the chart markers; identical causes
                 across assessments are merged with their tags (A · B · C). */}
-            <ol className="m-0 list-none p-0" onMouseLeave={() => setFocusEvent(null)}>
+            <Reveal as="ol" className="m-0 list-none p-0" onMouseLeave={() => setFocusEvent(null)}>
               {timeline.events.map((e, i) => {
                 const danger = e.warning || e.delta < 0 || e.causes.some((c) => c.kind === 'eligibilityEnd');
                 const label = groupCauses(e.causes)
@@ -81,7 +81,8 @@ function TimelineSection({ dates, jobs, timeline, goal, today }: TimelineSection
                   <li
                     key={e.date}
                     onMouseEnter={() => setFocusEvent(i)}
-                    className={`-mx-3 grid grid-cols-[1.25rem_4rem_1fr_auto_2rem] items-baseline gap-x-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-fill ${danger ? 'text-danger' : ''}`}
+                    style={order(i)}
+                    className={`reveal-item -mx-3 grid grid-cols-[1.25rem_4rem_1fr_auto_2rem] items-baseline gap-x-3 rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-fill ${danger ? 'text-danger' : ''}`}
                   >
                     <span className={`tabular-nums ${danger ? '' : 'text-muted'}`}>{i + 1}</span>
                     <span className={`text-xs tabular-nums ${danger ? '' : 'text-muted'}`}>{e.date}</span>
@@ -91,13 +92,13 @@ function TimelineSection({ dates, jobs, timeline, goal, today }: TimelineSection
                   </li>
                 );
               })}
-            </ol>
+            </Reveal>
             <hr className="my-4 border-0 border-t border-separator" />
           </>
         )}
         <p className="m-0 text-xs leading-relaxed text-muted">{t('tlNote')}</p>
       </FrameCard>
-    </RevealSection>
+    </section>
   );
 }
 

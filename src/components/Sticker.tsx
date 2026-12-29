@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Calculator, CalendarDays, ChartNoAxesColumn, Globe, Plane, Stamp } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { AnimatePresence, useReducedMotion } from 'motion/react';
+import { AnimatePresence, useInView, useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 
 interface Face { icon: LucideIcon; tile: string; tilt: number }
@@ -27,21 +27,24 @@ const FACE_MS = 2600;
 export default function Sticker({ set, offset = 0 }: { set: keyof typeof SETS; offset?: number }) {
   const faces = SETS[set];
   const reduced = useReducedMotion();
+  const ref = useRef<HTMLSpanElement | null>(null);
+  // Off screen the flipping would only cost battery
+  const inView = useInView(ref);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !inView) return;
     let interval: ReturnType<typeof setInterval> | undefined;
     const start = setTimeout(() => {
       setIndex((i) => i + 1);
       interval = setInterval(() => setIndex((i) => i + 1), FACE_MS);
     }, FACE_MS + offset);
     return () => { clearTimeout(start); clearInterval(interval); };
-  }, [reduced, offset]);
+  }, [reduced, offset, inView]);
 
   const { icon: Icon, tile, tilt } = faces[index % faces.length];
   return (
-    <span className="relative inline-block size-[0.78em] align-[-0.08em]" aria-hidden="true">
+    <span ref={ref} className="relative inline-block size-[0.78em] align-[-0.08em]" aria-hidden="true">
       <AnimatePresence initial={false}>
         <m.span
           key={index}

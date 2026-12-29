@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChartSpline, CircleHelp, Files, ListChecks, Route } from 'lucide-react';
+import { Reveal, order } from './motion';
 import { LANG_PATHS } from '@/lib/seo';
 import type { SiteLang } from '@/lib/seo';
 
@@ -85,14 +86,21 @@ export default function SeoContent({ lang: serverLang }: { lang: SiteLang }) {
   const { heading, entries, other } = CONTENT[lang];
   return (
     <section lang={lang === 'zh' ? 'zh-Hans' : 'en'} className="mt-32">
-      <h2 className="headline m-0 text-center text-[clamp(2.125rem,4vw,3rem)] leading-none">
-        {heading[0]} <span className="headline-tail mt-0.5 block">{heading[1]}</span>
-      </h2>
-      <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <Reveal>
+        <h2 className="headline m-0 text-center text-[clamp(2.125rem,4vw,3rem)] leading-none">
+          <span className="reveal-line">
+            <span>{heading[0]}</span>
+          </span>{' '}
+          <span className="reveal-line" style={order(1)}>
+            <span className="headline-tail mt-0.5">{heading[1]}</span>
+          </span>
+        </h2>
+      </Reveal>
+      <Reveal className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map(({ q, a }, i) => {
           const Icon = ICONS[i];
           return (
-            <div key={q}>
+            <div key={q} className="reveal-item" style={order(i)}>
               <span className="grid size-10 place-items-center rounded-xl bg-default" aria-hidden="true">
                 <Icon className="size-4" strokeWidth={2.4} />
               </span>
@@ -101,7 +109,7 @@ export default function SeoContent({ lang: serverLang }: { lang: SiteLang }) {
             </div>
           );
         })}
-      </div>
+      </Reveal>
       {/* A real link so crawlers find the other language; the handler only stores
           the choice (changeLanguage would re-render and swap href mid-click) */}
       <a

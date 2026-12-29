@@ -207,10 +207,11 @@ const PageContent = ({ heading, children }: HomeClientProps) => {
       {/* The calculator: an app window on a color panel. ≥wide, inputs flow on the
           left and the results card sits sticky on the right; below that, DOM order. */}
       <m.div
+        id="calculator"
         className="px-2 sm:px-4"
-        initial={{ opacity: 0, y: 40 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.15, ease: EASE_OUT }}
+        initial={{ opacity: 0, y: 56, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.9, delay: 0.1, ease: EASE_OUT }}
       >
         <div className={`stage stage-blue ${STAGE}`}>
           <div className={WINDOW}>

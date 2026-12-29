@@ -76,7 +76,8 @@ html.standalone body {
 }
 
 /* In-page nav targets stop below the floating bar */
-section[id] {
+section[id],
+#calculator {
   scroll-margin-top: 7rem;
 }
 
@@ -128,9 +129,65 @@ section[id] {
   --stage-image: url('/textures/compare-dark.webp');
 }
 
-/* Page content fades out under the floating bar */
-.nav-fade {
-  background: linear-gradient(var(--background) 20%, transparent);
+/*
+ * Entrances. <Reveal> sets data-reveal; without it (server HTML, no JavaScript,
+ * already on screen) everything is simply visible. Only transform and opacity
+ * move, so the compositor runs these without repainting.
+ */
+[data-reveal='wait'] .reveal-item {
+  opacity: 0;
+}
+
+[data-reveal='wait'] .reveal-line > * {
+  transform: translateY(110%);
+}
+
+[data-reveal='in'] .reveal-item {
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 55ms) backwards;
+}
+
+[data-reveal='in'] .reveal-line > * {
+  animation: line-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 90ms) backwards;
+}
+
+/* Clips a headline line while it slides up; the padding leaves room for descenders */
+.reveal-line {
+  display: block;
+  overflow: clip;
+  padding-block: 0.08em 0.2em;
+  margin-block: -0.08em -0.2em;
+}
+
+.reveal-line > * {
+  display: block;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); }
+}
+
+@keyframes line-up {
+  from { transform: translateY(110%); }
+}
+
+.swap {
+  display: inline-block;
+  animation: swap-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.list-enter {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 60ms) backwards;
+}
+
+@keyframes swap-in {
+  from { opacity: 0; transform: translateY(0.35em); }
+}
+
+/* Theme switch: the new theme opens as a circle from the pressed button */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

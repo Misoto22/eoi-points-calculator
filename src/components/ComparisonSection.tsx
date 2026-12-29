@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useMemo, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@heroui/react';
@@ -8,7 +8,8 @@ import { ArrowDown, ArrowUp, Scale } from 'lucide-react';
 import CheckRow from './CheckRow';
 import SectionHeading from './SectionHeading';
 import SelectField from './SelectField';
-import { RevealSection } from './motion';
+import { useInView } from 'motion/react';
+import { Reveal, Roll, Swap, order } from './motion';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { compareTests, defaultExtras } from '@/lib/comparison';
 import type { NewTestExtras, Range } from '@/lib/comparison';
@@ -37,8 +38,10 @@ const fmtShare = (r: Range, max: number) => {
 };
 
 function ScoreBar({ value, max }: { value: Range; max: number }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(ref, { once: true, amount: 1 });
   return (
-    <div className="relative mt-4 h-1.5 overflow-hidden rounded-full bg-default" aria-hidden="true">
+    <div ref={ref} className="relative mt-4 h-1.5 overflow-hidden rounded-full bg-default" aria-hidden="true">
       {/* Solid up to the certain score, translucent up to the possible one */}
       {[
         { id: 'possible', v: value.max, tone: 'bg-accent/35' },
@@ -46,11 +49,24 @@ function ScoreBar({ value, max }: { value: Range; max: number }) {
       ].map((b) => (
         <div
           key={b.id}
-          className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-700 ease-out ${b.tone}`}
-          style={{ width: `${(b.v / max) * 100}%` }}
+          className={`absolute inset-0 rounded-full transition-transform duration-1000 ease-out ${b.tone}`}
+          style={{ transform: `translateX(${inView ? (b.v / max) * 100 - 100 : -100}%)` }}
         />
       ))}
     </div>
+  );
+}
+
+function RollRange({ value }: { value: Range }) {
+  return (
+    <>
+      <Roll value={value.min} />
+      {value.min !== value.max && (
+        <>
+          –<Roll value={value.max} />
+        </>
+      )}
+    </>
   );
 }
 
@@ -61,6 +77,7 @@ function Metric({
   unit,
   note,
   tone = '',
+  index,
   children,
 }: {
   label: string;
@@ -68,10 +85,12 @@ function Metric({
   unit?: string;
   note?: string;
   tone?: string;
+  /** Position in the row's stagger */
+  index: number;
   children?: ReactNode;
 }) {
   return (
-    <Card className={`${GLASS} gap-0 p-5`}>
+    <Card className={`${GLASS} reveal-item gap-0 p-5`} style={order(index)}>
       <div className="text-sm text-muted">{label}</div>
       <div className={`mt-3 flex items-baseline gap-1.5 tabular-nums ${tone}`}>
         <span className="flex items-center gap-1.5 font-display text-[1.75rem] leading-none font-medium tracking-[-0.03em] whitespace-nowrap">
@@ -142,7 +161,7 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
   const oldShare = fmtShare({ min: base.old, max: base.old }, base.oldMax);
 
   return (
-    <RevealSection id="comparison" className="mt-32">
+    <section id="comparison" className="mt-32">
       <SectionHeading
         icon={Scale}
         eyebrow={t('cmp.title')}
@@ -151,7 +170,7 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
         description={t('cmp.intro')}
       />
 
-      <div className="stage stage-lavender mt-10 grid gap-3 rounded-[1.75rem] p-3 sm:rounded-[2.5rem] sm:p-8">
+      <Reveal className="stage stage-lavender mt-10 grid gap-3 rounded-[1.75rem] p-3 sm:rounded-[2.5rem] sm:p-8">
         {!started ? (
           <Card className={`${GLASS} px-6 py-16`}>
             <p className="m-0 text-center text-base leading-relaxed text-pretty text-muted">{t('cmp.empty')}</p>
@@ -195,35 +214,37 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
               </Card>
             )}
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Metric label={t('cmp.oldTest')} value={base.old} unit={`/ ${base.oldMax}`}>
+            <Reveal className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Metric index={0} label={t('cmp.oldTest')} value={<Roll value={base.old} />} unit={`/ ${base.oldMax}`}>
                 <ScoreBar value={{ min: base.old, max: base.old }} max={base.oldMax} />
               </Metric>
-              <Metric label={t('cmp.newTest')} value={fmtRange(base.next)} unit={`/ ${base.nextMax}`}>
+              <Metric index={1} label={t('cmp.newTest')} value={<RollRange value={base.next} />} unit={`/ ${base.nextMax}`}>
                 <ScoreBar value={base.next} max={base.nextMax} />
               </Metric>
               <Metric
+                index={2}
                 label={t('cmp.change')}
                 value={
-                  <>
+                  <Swap id={fmtDelta(base.next, base.old)} className="!flex items-center gap-1.5">
                     {DeltaIcon && <DeltaIcon aria-hidden="true" className="size-5" strokeWidth={2.5} />}
                     {fmtDelta(base.next, base.old)}
-                  </>
+                  </Swap>
                 }
                 tone={deltaTone(base.next, base.old)}
                 note={deltaKnown ? undefined : t('cmp.rangeNote')}
               />
               <Metric
+                index={3}
                 label={t('cmp.shareLabel')}
                 value={
-                  <>
+                  <Swap id={oldShare + fmtShare(base.next, base.nextMax)} className="!flex items-center gap-1.5">
                     <span className="text-muted">{oldShare}</span>
                     <span className="text-base text-muted">→</span>
                     {fmtShare(base.next, base.nextMax)}
-                  </>
+                  </Swap>
                 }
               />
-            </div>
+            </Reveal>
 
             <div className="grid items-start gap-3 lg:grid-cols-2">
               <Card className={`${GLASS} gap-0 p-5 sm:p-6`}>
@@ -245,20 +266,24 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
                       </th>
                     </tr>
                   </thead>
-                  <tbody>
-                    {visibleRows.map((r) => (
-                      <tr key={r.key} className="border-b border-separator last:border-0">
+                  <Reveal as="tbody">
+                    {visibleRows.map((r, i) => (
+                      <tr key={r.key} style={order(i)} className="reveal-item border-b border-separator last:border-0">
                         <th scope="row" className="py-3 text-left font-normal">
                           {r.key === 'work' ? t('cmp.work') : t(`bd.${r.key}`)}
                           {(r.key === 'stem' || r.key === 'professionalYear') && <span className="text-muted"> · {t('cmp.removed')}</span>}
                           {r.key === 'regionalStudy' && <span className="text-muted"> · {t('cmp.regionalNote')}</span>}
                         </th>
-                        <td className={TD}>{r.old}</td>
-                        <td className={TD}>{fmtRange(r.next)}</td>
+                        <td className={TD}>
+                          <Roll value={r.old} />
+                        </td>
+                        <td className={TD}>
+                          <RollRange value={r.next} />
+                        </td>
                         <td className={`${TD} ${deltaTone(r.next, r.old)}`}>{fmtDelta(r.next, r.old)}</td>
                       </tr>
                     ))}
-                  </tbody>
+                  </Reveal>
                 </table>
               </Card>
 
@@ -266,7 +291,7 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
                 <Card className={`${GLASS} gap-5 p-5 sm:p-6`}>
                   <div>
                     <p className="m-0 text-base leading-snug font-medium" role="status">
-                      {t(headline, { delta: fmtDelta(base.next, base.old) })}
+                      <Swap id={headline + fmtDelta(base.next, base.old)}>{t(headline, { delta: fmtDelta(base.next, base.old) })}</Swap>
                     </p>
                     <p className="mt-2 mb-0 text-sm leading-relaxed text-muted">{t('cmp.relative')}</p>
                   </div>
@@ -339,9 +364,9 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
                         </th>
                       </tr>
                     </thead>
-                    <tbody>
-                      {pathways.map((p) => (
-                        <tr key={p.code} className="border-b border-separator last:border-0">
+                    <Reveal as="tbody">
+                      {pathways.map((p, i) => (
+                        <tr key={p.code} style={order(i)} className="reveal-item border-b border-separator last:border-0">
                           <th scope="row" className="py-3 text-left font-normal">
                             {p.code}
                           </th>
@@ -353,14 +378,14 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
                           </td>
                         </tr>
                       ))}
-                    </tbody>
+                    </Reveal>
                   </table>
                 </Card>
               </div>
             </div>
           </>
         )}
-      </div>
+      </Reveal>
 
       <p className="mx-auto mt-5 mb-0 max-w-[56rem] px-3 text-center text-xs text-pretty leading-relaxed text-muted">
         {t('cmp.unpublished')}
@@ -378,7 +403,7 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
           </span>
         ))}
       </p>
-    </RevealSection>
+    </section>
   );
 }
 

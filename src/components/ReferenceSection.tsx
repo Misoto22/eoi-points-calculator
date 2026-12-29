@@ -6,7 +6,7 @@ import { Card, Chip } from '@heroui/react';
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 import FrameCard from './FrameCard';
 import SectionHeading from './SectionHeading';
-import { RevealSection } from './motion';
+import { Reveal, order } from './motion';
 import type { Evaluation } from '@/lib/points';
 import { invitationRounds } from '@/data/invitationRounds';
 import { states } from '@/data/stateLists';
@@ -21,7 +21,7 @@ function ReferenceSection({ evaluation }: ReferenceSectionProps) {
   const jobsWithOcc = evaluation.jobs.filter((je) => je.occupation);
 
   return (
-    <RevealSection id="reference" className="mt-32">
+    <section id="reference" className="mt-32">
       <SectionHeading
         icon={BookOpen}
         eyebrow={t('sections.reference')}
@@ -47,16 +47,16 @@ function ReferenceSection({ evaluation }: ReferenceSectionProps) {
                   <th className="py-2 text-right font-medium">{t('roundsInv')}</th>
                 </tr>
               </thead>
-              <tbody>
-                {invitationRounds.map((r) => (
-                  <tr key={r.date} className="border-b border-separator last:border-0">
+              <Reveal as="tbody">
+                {invitationRounds.map((r, i) => (
+                  <tr key={r.date} style={order(i)} className="reveal-item border-b border-separator last:border-0">
                     <td className="py-3 pr-3">{r.date}</td>
                     <td className="py-3 pr-3 text-muted">{r.visa}</td>
                     <td className="py-3 pr-3 text-right">{r.minimumPoints}</td>
                     <td className="py-3 text-right">{r.invitations.toLocaleString('en-US')}</td>
                   </tr>
                 ))}
-              </tbody>
+              </Reveal>
             </table>
           </>
         }
@@ -64,12 +64,14 @@ function ReferenceSection({ evaluation }: ReferenceSectionProps) {
         <p className="m-0 max-w-[60rem] text-sm leading-relaxed text-muted">{t('roundsNote')}</p>
       </FrameCard>
 
-      <div className="mt-16 max-w-[46rem]">
-        <h3 className="m-0 text-xl font-medium tracking-[-0.01em]">{t('statesTitle')}</h3>
-        <p className="mt-2 mb-0 text-sm leading-relaxed text-muted">{t('statesIntro')}</p>
-      </div>
-      <ul className="m-0 mt-6 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
-        {states.map((s) => {
+      <Reveal className="mt-16 max-w-[46rem]">
+        <h3 className="reveal-item m-0 text-xl font-medium tracking-[-0.01em]">{t('statesTitle')}</h3>
+        <p className="reveal-item mt-2 mb-0 text-sm leading-relaxed text-muted" style={order(1)}>
+          {t('statesIntro')}
+        </p>
+      </Reveal>
+      <Reveal as="ul" className="m-0 mt-6 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        {states.map((s, i) => {
           // Which of the selected occupations this state can nominate, per visa
           const jobMarks = jobsWithOcc
             .map((je) => ({
@@ -79,8 +81,8 @@ function ReferenceSection({ evaluation }: ReferenceSectionProps) {
             .filter((mark) => mark.visas.length > 0);
 
           return (
-            <li key={s.code} className="min-w-0">
-              <Card className="h-full gap-0 rounded-[1.25rem] p-5">
+            <li key={s.code} style={order(i)} className="reveal-item group min-w-0">
+              <Card className="h-full gap-0 rounded-[1.25rem] p-5 transition-transform duration-300 ease-out hover:-translate-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-2xl leading-none font-medium tracking-[-0.02em]">{s.code}</span>
                   <a
@@ -90,7 +92,10 @@ function ReferenceSection({ evaluation }: ReferenceSectionProps) {
                     aria-label={`${s.code} ${t('visit')}`}
                     className="-m-1 grid size-9 place-items-center rounded-full bg-default text-default-foreground outline-none transition-colors hover:bg-default-hover focus-visible:ring-2 focus-visible:ring-focus"
                   >
-                    <ArrowUpRight aria-hidden="true" className="size-4" />
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="size-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
                   </a>
                 </div>
                 <p className="mt-5 mb-0 text-sm leading-normal font-medium text-pretty">{t(`states.${s.code}.how`)}</p>
@@ -108,9 +113,9 @@ function ReferenceSection({ evaluation }: ReferenceSectionProps) {
             </li>
           );
         })}
-      </ul>
+      </Reveal>
       <p className="mt-4 mb-0 text-xs text-muted">{t('statesNote')}</p>
-    </RevealSection>
+    </section>
   );
 }
 
