@@ -2,22 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button, Card } from '@heroui/react';
+import { Share } from 'lucide-react';
 
 const DISMISS_KEY = 'eoi-install-dismissed';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
-
-/** iOS share glyph — the hint references the button this draws */
-function ShareGlyph() {
-  return (
-    <svg width="12" height="15" viewBox="0 0 12 15" fill="none" aria-hidden="true" className="inline -mt-0.5">
-      <path d="M6 1v9M3 3.5L6 1l3 2.5" stroke="currentColor" strokeWidth="1.2" fill="none" />
-      <path d="M2 6H1v8h10V6h-1" stroke="currentColor" strokeWidth="1.2" fill="none" />
-    </svg>
-  );
 }
 
 /**
@@ -74,50 +66,26 @@ export default function InstallPrompt() {
   };
 
   return (
-    <div
+    <Card
       role="status"
       aria-live="polite"
-      className="fixed left-[18px] right-[18px] sm:left-auto sm:w-[340px] z-50 px-[18px] py-4"
-      style={{
-        bottom: 'calc(18px + env(safe-area-inset-bottom, 0px))',
-        background: 'var(--band-bg)',
-        color: 'var(--band-ink)',
-        boxShadow: 'var(--shadow)',
-        animation: 'eoiFadeUp 0.4s ease backwards',
-      }}
+      className="fixed right-4 left-4 z-50 gap-0 p-5 shadow-overlay sm:left-auto sm:w-[22rem]"
+      style={{ bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}
     >
-      <div className="text-[0.6875rem] tracking-[0.18em] font-medium" style={{ color: 'var(--band-muted)' }}>
-        {t('pwaTitle')}
-      </div>
-      <p className="m-0 mt-2 text-[0.78125rem] leading-[1.65]" style={{ color: 'var(--band-soft)' }}>
+      <p className="m-0 text-sm font-medium">{t('pwaTitle')}</p>
+      <p className="m-0 mt-1.5 text-sm leading-relaxed text-muted">
         {mode === 'ios' ? (
           <>
-            {t('pwaIosHintPre')} <ShareGlyph /> {t('pwaIosHintPost')}
+            {t('pwaIosHintPre')} <Share aria-hidden="true" className="-mt-1 inline size-4" /> {t('pwaIosHintPost')}
           </>
         ) : (
           t('pwaChromiumHint')
         )}
       </p>
-      <div className="flex items-center gap-2.5 mt-3">
-        {mode === 'chromium' && (
-          <button
-            type="button"
-            onClick={install}
-            className="cursor-pointer text-[0.71875rem] tracking-[0.14em] font-medium px-4 py-2 hover:opacity-85"
-            style={{ background: 'var(--band-ink)', color: 'var(--band-bg)', border: 'none' }}
-          >
-            {t('pwaInstall')}
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={dismiss}
-          className="cursor-pointer text-[0.71875rem] tracking-[0.14em] px-2.5 py-2 underline underline-offset-4"
-          style={{ background: 'none', border: 'none', color: 'var(--band-muted)', textDecorationColor: 'var(--band-hair)' }}
-        >
-          {t('pwaLater')}
-        </button>
+      <div className="mt-4 flex items-center gap-2">
+        {mode === 'chromium' && <Button size="sm" onPress={install}>{t('pwaInstall')}</Button>}
+        <Button size="sm" variant="tertiary" onPress={dismiss}>{t('pwaLater')}</Button>
       </div>
-    </div>
+    </Card>
   );
 }

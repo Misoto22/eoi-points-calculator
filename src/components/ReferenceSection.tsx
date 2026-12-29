@@ -1,9 +1,12 @@
 'use client';
 
-import { memo, useId, useState } from 'react';
+import { memo } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Card, Chip, Disclosure } from '@heroui/react';
+import { ArrowUpRight } from 'lucide-react';
 import SectionHeading from './SectionHeading';
+import { RevealSection } from './motion';
 import type { Evaluation } from '@/lib/points';
 import { invitationRounds } from '@/data/invitationRounds';
 import { states } from '@/data/stateLists';
@@ -12,40 +15,21 @@ interface ReferenceSectionProps {
   evaluation: Evaluation;
 }
 
-function Collapsible({ title, children }: { title: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const contentId = useId();
+function ReferencePanel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div style={{ borderBottom: '1px solid var(--hair)' }}>
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        aria-controls={contentId}
-        className="w-full flex justify-between items-center gap-3.5 py-[18px] cursor-pointer text-left hover:text-[var(--muted)]"
-        style={{ background: 'none', border: 'none', color: 'inherit' }}
-      >
-        <span className="text-[1.0625rem]" style={{ fontFamily: 'var(--font-serif)' }}>{title}</span>
-        <span
-          aria-hidden="true"
-          className="text-lg font-light leading-none"
-          style={{ color: 'var(--muted)', transition: 'transform 0.35s ease', transform: open ? 'rotate(45deg)' : 'rotate(0deg)' }}
-        >
-          +
-        </span>
-      </button>
-      <div
-        id={contentId}
-        // Clipped content must also leave the tab order and accessibility tree
-        inert={!open}
-        className="grid"
-        style={{ gridTemplateRows: open ? '1fr' : '0fr', transition: 'grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1)' }}
-      >
-        <div className="overflow-hidden">
-          <div className="pt-1 pb-6">{children}</div>
-        </div>
-      </div>
-    </div>
+    <Card className="gap-0 p-0">
+      <Disclosure>
+        <Disclosure.Heading className="m-0">
+          <Disclosure.Trigger className="flex w-full items-center gap-4 rounded-3xl px-5 py-5 text-left text-base font-medium sm:px-7">
+            {title}
+            <Disclosure.Indicator className="text-muted" />
+          </Disclosure.Trigger>
+        </Disclosure.Heading>
+        <Disclosure.Content>
+          <Disclosure.Body className="px-3 pt-0 pb-4 sm:px-5">{children}</Disclosure.Body>
+        </Disclosure.Content>
+      </Disclosure>
+    </Card>
   );
 }
 
@@ -55,101 +39,82 @@ function ReferenceSection({ evaluation }: ReferenceSectionProps) {
   const jobsWithOcc = evaluation.jobs.filter((je) => je.occupation);
 
   return (
-    <section className="mt-[72px]" style={{ animation: 'eoiFadeUp 0.7s ease 0.3s backwards' }}>
-      <SectionHeading num="05" title={t('sections.reference')} side="REFERENCE" />
+    <RevealSection id="reference" className="mt-20">
+      <SectionHeading title={t('sections.reference')} />
 
-      <div className="mt-[18px]">
-        <Collapsible title={t('roundsTitle')}>
-          <div
-            className="grid gap-3 py-2 text-[0.6875rem] tracking-[0.12em] font-medium"
-            style={{ gridTemplateColumns: '90px 56px 1fr 1fr', borderBottom: '1px solid var(--ink)', color: 'var(--muted)' }}
-          >
-            <span>{t('roundsDate')}</span>
-            <span>{t('roundsVisa')}</span>
-            <span className="text-right">{t('roundsMin')}</span>
-            <span className="text-right">{t('roundsInv')}</span>
-          </div>
+      <div className="mt-6 grid gap-3">
+        <ReferencePanel title={t('roundsTitle')}>
           {/* No pass/fail marker here on purpose: `minimumPoints` is only the
               trades floor (see data file note) — comparing the user's score
               against it would read as "you qualify" when they likely don't. */}
-          {invitationRounds.map((r) => (
-            <div
-              key={r.date}
-              className="grid gap-3 py-[11px] text-[0.8125rem] tabular-nums items-baseline"
-              style={{ gridTemplateColumns: '90px 56px 1fr 1fr', borderBottom: '1px solid var(--hair-soft)' }}
-            >
-              <span style={{ color: 'var(--ink-soft)' }}>{r.date}</span>
-              <span style={{ color: 'var(--muted)' }}>{r.visa}</span>
-              <span className="text-right">{r.minimumPoints}</span>
-              <span className="text-right" style={{ color: 'var(--ink-soft)' }}>
-                {r.invitations.toLocaleString('en-US')}
-              </span>
-            </div>
-          ))}
-          <p className="mt-4 mb-0 text-xs leading-[1.7] max-w-[56em]" style={{ color: 'var(--muted)' }}>
-            {t('roundsNote')}
-          </p>
-        </Collapsible>
+          <table className="w-full border-collapse text-sm tabular-nums">
+            <thead>
+              <tr className="border-b border-border text-left text-xs text-muted">
+                <th className="py-2 pr-3 font-medium">{t('roundsDate')}</th>
+                <th className="py-2 pr-3 font-medium">{t('roundsVisa')}</th>
+                <th className="py-2 pr-3 text-right font-medium">{t('roundsMin')}</th>
+                <th className="py-2 text-right font-medium">{t('roundsInv')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {invitationRounds.map((r) => (
+                <tr key={r.date} className="border-b border-separator last:border-0">
+                  <td className="py-3 pr-3">{r.date}</td>
+                  <td className="py-3 pr-3 text-muted">{r.visa}</td>
+                  <td className="py-3 pr-3 text-right">{r.minimumPoints}</td>
+                  <td className="py-3 text-right">{r.invitations.toLocaleString('en-US')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-4 mb-0 max-w-[60rem] text-sm leading-relaxed text-muted">{t('roundsNote')}</p>
+        </ReferencePanel>
 
-        <Collapsible title={t('statesTitle')}>
-          <p className="mt-0 mb-2 text-[0.78125rem] leading-[1.75] max-w-[52em]" style={{ color: 'var(--muted)' }}>
-            {t('statesIntro')}
-          </p>
-          {states.map((s) => {
-            // Which of the selected occupations this state can nominate, per visa
-            const jobMarks = jobsWithOcc.map((je) => {
-              const visas = je.pathways
-                .filter((p) => (p.code === '190' || p.code === '491') && p.states.includes(s.code))
-                .map((p) => p.code);
-              return { tag: String.fromCharCode(65 + je.index), visas };
-            }).filter((m) => m.visas.length > 0);
+        <ReferencePanel title={t('statesTitle')}>
+          <p className="mt-0 mb-3 max-w-[60rem] text-sm leading-relaxed text-muted">{t('statesIntro')}</p>
+          <ul className="m-0 list-none p-0">
+            {states.map((s) => {
+              // Which of the selected occupations this state can nominate, per visa
+              const jobMarks = jobsWithOcc.map((je) => ({
+                tag: String.fromCharCode(65 + je.index),
+                visas: je.pathways
+                  .filter((p) => (p.code === '190' || p.code === '491') && p.states.includes(s.code))
+                  .map((p) => p.code),
+              })).filter((mark) => mark.visas.length > 0);
 
-            return (
-              <div
-                key={s.code}
-                className="grid gap-4 py-[13px] items-baseline"
-                style={{ gridTemplateColumns: '54px 1fr auto', borderBottom: '1px solid var(--hair-soft)' }}
-              >
-                <span className="text-[0.96875rem]" style={{ fontFamily: 'var(--font-serif)' }}>{s.code}</span>
-                <div className="min-w-0">
-                  <div className="text-[0.8125rem] leading-[1.5]" style={{ color: 'var(--ink)' }}>
+              return (
+                <li key={s.code} className="flex items-start gap-4 border-b border-separator py-4 last:border-0">
+                  <span className="w-11 flex-none text-sm font-medium">{s.code}</span>
+                  <div className="min-w-0 flex-1 text-sm leading-normal">
                     {t(`states.${s.code}.how`)}
+                    <span className="mt-0.5 block text-muted">{t(`states.${s.code}.tip`)}</span>
+                    {jobMarks.length > 0 && (
+                      <span className="mt-2 flex flex-wrap gap-1.5">
+                        {jobMarks.map((mark) => (
+                          <Chip key={mark.tag} size="sm" variant="soft" color="success" className="tabular-nums">
+                            {mark.tag} {mark.visas.join(' · ')}
+                          </Chip>
+                        ))}
+                      </span>
+                    )}
                   </div>
-                  <div className="text-xs leading-[1.6] mt-[3px]" style={{ color: 'var(--muted)' }}>
-                    {t(`states.${s.code}.tip`)}
-                  </div>
-                  {jobMarks.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      {jobMarks.map((m) => (
-                        <span
-                          key={m.tag}
-                          className="text-[0.65625rem] tracking-[0.08em] tabular-nums leading-none"
-                          style={{ color: 'var(--ink-soft)', border: '1px solid var(--hair)', padding: '3px 7px' }}
-                        >
-                          {m.tag}&nbsp;{m.visas.join(' · ')}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <a
-                  href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[0.71875rem] tracking-[0.08em] underline underline-offset-4 whitespace-nowrap px-2 -mx-2 py-3 -my-3 hover:text-[var(--ink)]"
-                  style={{ color: 'var(--muted)', textDecorationColor: 'var(--hair)' }}
-                >
-                  {t('visit')}&nbsp;↗
-                </a>
-              </div>
-            );
-          })}
-          <p className="mt-3.5 mb-0 text-[0.71875rem] tracking-[0.03em]" style={{ color: 'var(--muted)' }}>
-            {t('statesNote')}
-          </p>
-        </Collapsible>
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="-my-2 inline-flex flex-none items-center gap-1 rounded-lg py-2 text-sm text-muted no-underline outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus"
+                  >
+                    {t('visit')}
+                    <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mt-3 mb-0 text-xs text-muted">{t('statesNote')}</p>
+        </ReferencePanel>
       </div>
-    </section>
+    </RevealSection>
   );
 }
 

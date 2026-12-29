@@ -23,8 +23,8 @@ const initialState: ThemeProviderState = {
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
-// Must match --bg in globals.css and viewport.themeColor in layout.tsx
-const THEME_BG = { light: '#F2EFE6', dark: '#1E1C17' } as const;
+// Must match HeroUI's --background and viewport.themeColor in layout.tsx
+const THEME_BG = { light: '#F5F5F5', dark: '#060607' } as const;
 
 function applyResolvedTheme(resolved: 'dark' | 'light') {
   const root = window.document.documentElement;

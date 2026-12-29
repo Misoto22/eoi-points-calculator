@@ -1,5 +1,5 @@
 // Share-card palettes — colors for the exported PNG live here, not in the drawing code.
-export type CardTheme = 'cream' | 'charcoal';
+export type CardTheme = 'light' | 'dark';
 
 export interface CardPalette {
   bg: string;
@@ -11,20 +11,20 @@ export interface CardPalette {
 }
 
 export const cardPalettes: Record<CardTheme, CardPalette> = {
-  cream: {
-    bg: '#F2EFE5',
-    ink: '#2B2A24',
-    soft: '#4A473D',
-    muted: '#8D8776',
-    hair: '#CFC9B6',
-    hairSoft: '#E0DBC9',
+  light: {
+    bg: '#FFFFFF',
+    ink: '#18181B',
+    soft: '#3F3F46',
+    muted: '#71717A',
+    hair: '#D4D4D8',
+    hairSoft: '#E4E4E7',
   },
-  charcoal: {
-    bg: '#2B2A24',
-    ink: '#F0EDE1',
-    soft: '#CCC6B4',
-    muted: '#9B9484',
-    hair: '#4A473C',
-    hairSoft: '#3E3B31',
+  dark: {
+    bg: '#18181B',
+    ink: '#FCFCFC',
+    soft: '#D4D4D8',
+    muted: '#A1A1AA',
+    hair: '#3F3F46',
+    hairSoft: '#2E2E33',
   },
 };

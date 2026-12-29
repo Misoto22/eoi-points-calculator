@@ -1,114 +1,65 @@
 @import 'tailwindcss';
-
-@variant dark (.dark &);
+@import './heroui.css';
 
 @theme {
-  --font-serif: var(--font-noto-serif), 'Songti SC', 'Noto Serif SC', serif;
-  --font-sans: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: var(--font-inter), 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
   /* Two-column desktop layout kicks in here (inputs left, sticky results right) */
-  --breakpoint-wide: 75rem;
+  --breakpoint-wide: 68rem;
 }
 
 /*
- * Design tokens — the single place color codes live.
- * `--band-*` is the inverted results panel palette.
+ * Theme. HeroUI's default tokens (@heroui/styles/themes/default) are the base;
+ * only the values that differ are set here. Status and accent colors are
+ * darkened in light mode so they clear WCAG AA (4.5:1) as small text.
  */
 :root {
-  --bg: #f2efe6;
-  --surface: #faf8f0;
-  --hover: #ece8da;
-  --ink: #2b2a24;
-  --ink-soft: #4a473d;
-  /* ≥4.5:1 on both --bg and --surface (WCAG AA for the small text this tier carries) */
-  --muted: #6f6a54;
-  --hair: #dcd7c6;
-  --hair-soft: #e6e1d1;
-  --danger: #a5502f;
-  --band-bg: #2b2a24;
-  --band-ink: #f0ede1;
-  --band-muted: #a19b89;
-  --band-soft: #ccc6b4;
-  --band-hair: #4a473c;
-  --band-hair-soft: #3e3b31;
-  --band-danger: #d89a7e;
-  --band-border: transparent;
-  --shadow: 0 24px 60px rgba(43, 42, 36, 0.14);
+  --radius: 0.625rem;
+  --accent: oklch(0.55 0.2 257);
+  --focus: var(--accent);
+  --glow: oklch(0.72 0.14 250 / 0.28);
+  --glow-2: oklch(0.75 0.13 300 / 0.2);
 
-  /* Export modal chrome — always sits on a dark overlay, independent of theme */
-  --overlay-bg: rgba(26, 24, 18, 0.62);
-  --overlay-ink: #f0ede1;
-  --overlay-soft: #cfc9b5;
-  --overlay-muted: #b9b29e;
-  --overlay-dim: #8f8977;
-  --overlay-hair: rgba(240, 237, 225, 0.32);
-  --overlay-hair-soft: rgba(240, 237, 225, 0.18);
-  --overlay-surface: rgba(240, 237, 225, 0.06);
-  --overlay-contrast: #2b2a24;
-  --overlay-shadow: 0 44px 110px rgba(5, 4, 2, 0.55);
+  /* Aliases for components that predate HeroUI's token names */
+  --bg: var(--background);
+  --ink: var(--foreground);
+  --ink-soft: color-mix(in oklab, var(--foreground) 80%, var(--background));
+  --hair: var(--border);
+  --hair-soft: var(--separator);
+  --hover: var(--default);
 }
 
-/* Dark palette — mirrored verbatim in the prefers-color-scheme block below;
-   edit BOTH lists together */
+:root,
+.light {
+  --danger: oklch(0.55 0.21 25.7);
+}
+
 .dark {
-  --bg: #1e1c17;
-  --surface: #26241d;
-  --hover: #2d2b22;
-  --ink: #eae6d8;
-  --ink-soft: #cfc9b8;
-  --muted: #98927f;
-  --hair: #39362c;
-  --hair-soft: #2f2d24;
-  --danger: #d89a7e;
-  --band-bg: #efecdf;
-  --band-ink: #2b2a24;
-  --band-muted: #6f6a58;
-  --band-soft: #575347;
-  --band-hair: #d5cfbc;
-  --band-hair-soft: #e2dcca;
-  --band-danger: #a5502f;
-  --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-}
-
-/* System-preference copy of .dark above — edit BOTH lists together */
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --bg: #1e1c17;
-    --surface: #26241d;
-    --hover: #2d2b22;
-    --ink: #eae6d8;
-    --ink-soft: #cfc9b8;
-    --muted: #98927f;
-    --hair: #39362c;
-    --hair-soft: #2f2d24;
-    --danger: #d89a7e;
-    --band-bg: #efecdf;
-    --band-ink: #2b2a24;
-    --band-muted: #6f6a58;
-    --band-soft: #575347;
-    --band-hair: #d5cfbc;
-    --band-hair-soft: #e2dcca;
-    --band-danger: #a5502f;
-    --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  }
-}
-
-* {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --accent: oklch(0.6 0.19 256);
+  --danger: oklch(0.68 0.19 24.6);
+  --glow: oklch(0.5 0.19 256 / 0.34);
+  --glow-2: oklch(0.45 0.18 300 / 0.24);
+  /* Re-resolve the aliases against the dark tokens */
+  --bg: var(--background);
+  --ink: var(--foreground);
+  --ink-soft: color-mix(in oklab, var(--foreground) 80%, var(--background));
+  --hair: var(--border);
+  --hair-soft: var(--separator);
+  --hover: var(--default);
 }
 
 html {
-  background: var(--bg);
+  background: var(--background);
 }
 
 body {
   margin: 0;
-  padding: 0;
   font-family: var(--font-sans);
-  color: var(--ink);
-  background: var(--bg);
+  color: var(--foreground);
+  background: var(--background);
   min-height: 100vh;
-  transition: background 0.4s ease, color 0.4s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Standalone (installed PWA) on iOS renders scrolled document content
@@ -131,64 +82,49 @@ html.standalone body {
   -webkit-overflow-scrolling: touch;
 }
 
-::selection {
-  background: var(--ink);
-  color: var(--bg);
+/* In-page nav targets stop below the floating bar */
+section[id] {
+  scroll-margin-top: 7rem;
 }
 
-/* Full-strength --muted clears 4.5:1 on both --bg and --surface; an opacity
-   multiplier here would silently push placeholders below WCAG AA */
-input::placeholder {
-  color: var(--muted);
-  opacity: 1;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
-/* Replace the browser's blue focus halo with a theme-aware ring; keep it keyboard-only */
-.theme-toggle:focus {
-  outline: none;
+/* Soft light behind the hero */
+.hero-glow {
+  position: absolute;
+  /* Overscan so the drift never exposes an edge */
+  inset: -8rem -10% auto;
+  height: 38rem;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 22rem at 38% 30%, var(--glow), transparent 70%),
+    radial-gradient(34rem 20rem at 66% 40%, var(--glow-2), transparent 70%);
+  animation: glow-drift 16s ease-in-out infinite alternate;
 }
 
-.theme-toggle:focus-visible {
-  outline: 1px solid var(--muted);
-  outline-offset: 3px;
+@keyframes glow-drift {
+  from { transform: translate3d(-3%, 0, 0) scale(1); }
+  to { transform: translate3d(3%, 4%, 0) scale(1.08); }
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
+/* One light sweep across the muted half of the headline. The resting color
+   equals plain muted text, so the server-rendered headline never flashes. */
+.hero-sweep {
+  color: transparent;
+  background: linear-gradient(100deg, var(--muted) 42%, var(--accent) 50%, var(--muted) 58%) 100% 0 / 260% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: hero-sweep 1.8s cubic-bezier(0.3, 0, 0.2, 1) 0.3s both;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--hair);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
-}
-
-@keyframes eoiFadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes eoiFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes eoiDropIn {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes eoiModalIn {
-  from { opacity: 0; transform: translateY(22px) scale(0.985); }
-  to { opacity: 1; transform: none; }
+@keyframes hero-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -196,6 +132,7 @@ input::placeholder {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

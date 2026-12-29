@@ -13,16 +13,13 @@ interface SubMonthRowProps {
   endPlaceholder?: string;
   /** Separator between the two pickers, e.g. 至 / to */
   endSeparator?: string;
-  /** Right-aligned quiet note (e.g. expiry) */
+  /** Quiet note (e.g. expiry) */
   note?: string;
-  /** Right-aligned danger note — wins over note */
+  /** Danger note — wins over note */
   warn?: string;
 }
 
-/**
- * A footnote-style month input under its parent field: caps label, inline
- * picker trigger(s), and an optional right-aligned note — one calm line.
- */
+/** A compact month input under its parent field: label, picker trigger(s), optional note. */
 export default function SubMonthRow({
   label, value, onChange, placeholder,
   endValue, onEndChange, endPlaceholder, endSeparator,
@@ -30,12 +27,12 @@ export default function SubMonthRow({
 }: SubMonthRowProps) {
   const showEnd = onEndChange !== undefined && value !== '';
   return (
-    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 mt-[7px] px-0.5">
-      <span className="flex-none text-[0.625rem] tracking-[0.1em]" style={{ color: 'var(--muted)' }}>{label}</span>
+    <div className="mt-1 flex flex-wrap items-center gap-x-1 px-1 text-xs text-muted">
+      <span className="flex-none">{label}</span>
       <MonthPicker value={value} onChange={onChange} placeholder={placeholder} inline label={label} />
       {showEnd && (
         <>
-          <span className="flex-none text-[0.625rem]" style={{ color: 'var(--muted)' }}>{endSeparator}</span>
+          <span className="flex-none">{endSeparator}</span>
           <MonthPicker
             value={endValue ?? ''}
             onChange={onEndChange}
@@ -46,9 +43,7 @@ export default function SubMonthRow({
         </>
       )}
       {(warn || note) && (
-        <span className="ml-auto text-right text-[0.65625rem] leading-[1.5]" style={{ color: warn ? 'var(--danger)' : 'var(--muted)' }}>
-          {warn || note}
-        </span>
+        <span className={`leading-normal ${warn ? 'text-danger' : ''}`}>{warn || note}</span>
       )}
     </div>
   );

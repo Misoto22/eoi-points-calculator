@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button, ToggleButton, ToggleButtonGroup } from '@heroui/react';
+import { Moon, Sun } from 'lucide-react';
+import * as m from 'motion/react-m';
+import HeroTitle from './HeroTitle';
+import { EASE_OUT } from './motion';
 import { useTheme } from './ThemeProvider';
 
 export function todayLabel(): string {
@@ -10,21 +15,23 @@ export function todayLabel(): string {
   return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
 }
 
-export default function Header() {
+const NAV_ITEMS = [
+  { href: '#criteria', key: 'sections.shared' },
+  { href: '#assessments', key: 'sections.jobs' },
+  { href: '#timeline', key: 'sections.timeline' },
+  { href: '#reference', key: 'sections.reference' },
+];
+
+/** Floating bar: transparent at the top, a narrower frosted pill once scrolled */
+function NavBar() {
   const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
 
-  // Theme is only known on the client; render the pre-mount state identically
-  // to the server markup to avoid hydration mismatches.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
-  // Hairline under the sticky bar only once the page has scrolled.
   // In standalone mode the body is the scroller (see globals.css), so
   // listen on both — scroll events don't bubble from body to window.
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled((window.scrollY || document.body.scrollTop) > 8);
+    const onScroll = () => setScrolled((window.scrollY || document.body.scrollTop) > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     document.body.addEventListener('scroll', onScroll, { passive: true });
@@ -35,105 +42,89 @@ export default function Header() {
   }, []);
 
   const lang = i18n.language?.startsWith('zh') ? 'zh' : 'en';
-  const resolvedTheme = mounted
-    ? (theme === 'system'
-      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-      : theme)
-    : 'light';
-
-  const langButton = (code: 'zh' | 'en', label: string) => (
-    <button
-      type="button"
-      onClick={() => i18n.changeLanguage(code)}
-      aria-pressed={lang === code}
-      className="cursor-pointer text-xs px-2.5 -mx-1 py-[14px] -my-[11px]"
-      style={{
-        background: 'none',
-        border: 'none',
-        color: lang === code ? 'var(--ink)' : 'var(--muted)',
-        letterSpacing: code === 'zh' ? '0.06em' : '0.08em',
-      }}
-    >
-      <span style={{ borderBottom: lang === code ? '1px solid var(--ink)' : '1px solid transparent', paddingBottom: 2 }}>
-        {label}
-      </span>
-    </button>
-  );
+  // Header only renders after HomeClient's mounted gate, so matchMedia is safe
+  const isDark = theme === 'system'
+    ? window.matchMedia('(prefers-color-scheme: dark)').matches
+    : theme === 'dark';
 
   return (
-    // Fragment: the nav bar must be a direct child of the page container so
-    // position:sticky can pin it for the whole page, not just the header.
-    <>
+    <div className="sticky top-0 z-40 px-3" style={{ paddingTop: 'calc(12px + env(safe-area-inset-top, 0px))' }}>
       <div
-        className="sticky top-0 z-40 pb-3.5"
-        style={{
-          // 22px of our own air + the iOS standalone status-bar inset
-          paddingTop: 'calc(22px + env(safe-area-inset-top, 0px))',
-          background: 'color-mix(in srgb, var(--bg) 86%, transparent)',
-          backdropFilter: 'blur(10px)',
-          WebkitBackdropFilter: 'blur(10px)',
-          borderBottom: scrolled ? '1px solid var(--hair)' : '1px solid transparent',
-          transition: 'border-color 0.25s ease, background 0.4s ease',
-          animation: 'eoiFadeUp 0.7s ease backwards',
-        }}
+        className={`mx-auto flex h-14 items-center justify-between gap-4 rounded-full border pr-2.5 pl-5 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-out ${
+          scrolled
+            ? 'max-w-[58rem] border-border bg-surface/80 shadow-overlay backdrop-blur-xl'
+            : 'max-w-[75rem] border-transparent'
+        }`}
       >
-        <div className="flex justify-between items-center gap-4">
-          <div className="text-[0.71875rem] tracking-[0.24em] font-medium" style={{ color: 'var(--ink)' }}>
-            EOI&nbsp;POINTS
-          </div>
-          <div className="flex items-center gap-3.5">
-            <div className="flex items-center gap-2.5 text-xs">
-              {langButton('zh', '中文')}
-              <span className="w-px h-3" style={{ background: 'var(--hair)' }} />
-              {langButton('en', 'EN')}
-            </div>
-            <button
-              type="button"
-              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-              aria-label={t('themeHint')}
-              aria-pressed={resolvedTheme === 'dark'}
-              title={t('themeHint')}
-              className="theme-toggle w-11 h-11 -m-[9px] rounded-full cursor-pointer p-0 flex items-center justify-center"
-              style={{ background: 'none', border: 'none' }}
+        <span className="flex-none text-[0.9375rem] font-semibold tracking-[-0.02em]">EOI Points</span>
+
+        <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="rounded-full px-3 py-2 text-sm text-muted no-underline outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus"
             >
-              <span
-                aria-hidden="true"
-                className="block w-[26px] h-[26px] rounded-full"
-                style={{
-                  border: '1px solid var(--muted)',
-                  background: 'linear-gradient(90deg, var(--ink) 50%, transparent 50%)',
-                  transform: resolvedTheme === 'dark' ? 'rotate(180deg)' : 'none',
-                  transition: 'transform 0.35s ease',
-                }}
-              />
-            </button>
-          </div>
+              {t(item.key)}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex flex-none items-center gap-1.5">
+          <ToggleButtonGroup
+            aria-label={t('language')}
+            size="sm"
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={[lang]}
+            onSelectionChange={(keys) => {
+              const [next] = keys;
+              if (next) i18n.changeLanguage(String(next));
+            }}
+          >
+            <ToggleButton id="zh">中文</ToggleButton>
+            <ToggleButton id="en">EN</ToggleButton>
+          </ToggleButtonGroup>
+          <Button isIconOnly variant="ghost" className="rounded-full" aria-label={t('themeHint')} onPress={() => setTheme(isDark ? 'light' : 'dark')}>
+            <m.span
+              key={isDark ? 'dark' : 'light'}
+              className="grid place-items-center"
+              initial={{ rotate: -60, scale: 0.6, opacity: 0 }}
+              animate={{ rotate: 0, scale: 1, opacity: 1 }}
+              transition={{ duration: 0.4, ease: EASE_OUT }}
+            >
+              {isDark ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+            </m.span>
+          </Button>
         </div>
       </div>
+    </div>
+  );
+}
 
-      <header style={{ animation: 'eoiFadeUp 0.7s ease backwards' }}>
-      <h1
-        className="font-normal mt-[58px] mb-0 max-w-[16em]"
-        style={{
-          fontFamily: 'var(--font-serif)',
-          fontSize: 'clamp(1.875rem, 5.2vw, 2.75rem)',
-          lineHeight: 1.32,
-          letterSpacing: '0.01em',
-        }}
-      >
-        {t('title')}
-      </h1>
-      <div
-        className="flex justify-between items-baseline gap-4 flex-wrap mt-[26px] pt-3.5"
-        style={{ borderTop: '1px solid var(--hair)' }}
-      >
-        <p className="m-0 text-[0.8125rem] tracking-[0.02em]" style={{ color: 'var(--muted)' }}>
-          {t('subtitle')}
-        </p>
-        <span className="text-xs tabular-nums tracking-[0.1em]" style={{ color: 'var(--muted)' }}>
-          {todayLabel()}
-        </span>
-      </div>
+const heroLinkBase =
+  'inline-flex h-12 items-center rounded-full px-6 text-[0.9375rem] font-medium no-underline outline-none transition-[transform,background-color,opacity] duration-200 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+
+export default function Header() {
+  const { t } = useTranslation();
+
+  return (
+    // Fragment: the bar must be a direct child of the page container so
+    // position:sticky can pin it for the whole page, not just the header.
+    <>
+      <NavBar />
+      <header className="mx-auto max-w-[60rem] px-5 pt-20 pb-20 text-center sm:pt-28 sm:pb-24">
+        <HeroTitle title={t('title')} sweep />
+        <p className="mx-auto mt-6 mb-0 max-w-[36rem] text-base leading-relaxed text-pretty text-muted sm:text-lg">{t('subtitle')}</p>
+        <m.div
+          className="mt-9 flex flex-wrap justify-center gap-3"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
+        >
+          <a href="#criteria" className={`${heroLinkBase} bg-foreground text-background hover:opacity-85`}>{t('heroStart')}</a>
+          <a href="#reference" className={`${heroLinkBase} bg-default text-default-foreground hover:bg-default-hover`}>{t('heroReference')}</a>
+        </m.div>
       </header>
     </>
   );

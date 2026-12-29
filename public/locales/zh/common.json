@@ -99,7 +99,7 @@
   "statusBelowMin": "低于 65 分最低门槛，还差 {{n}} 分",
   "noBestPath": "请选择提名职业以计算签证路径",
   "bestPathPrefix": "最佳路径",
-  "sharedCaps": "共同条件明细 · SHARED",
+  "sharedCaps": "共同条件明细",
   "sharedSubtotal": "共同条件小计",
   "bd": {
     "age": "年龄",
@@ -163,7 +163,7 @@
       "tip": "2025–26 约 1,650 个名额;在岸申请需北领地关联"
     }
   },
-  "suggestionCaps": "如何获得更多分数 · SUGGESTIONS",
+  "suggestionCaps": "如何获得更多分数",
   "sug": {
     "ielts7": "提升英语至熟练水平（雅思 4 个 7）",
     "ielts8": "提升英语至精通水平（雅思 4 个 8）",
@@ -180,8 +180,6 @@
   "download": "下载图片",
   "close": "关闭",
   "generating": "正在生成…",
-  "cardCream": "米白",
-  "cardCharcoal": "炭黑",
   "cardPreviewAlt": "EOI 分享卡片预览",
   "roundsTitle": "近期邀请轮次（189）",
   "roundsDate": "日期",
@@ -247,5 +245,11 @@
   "pwaIosHintPost": ",然后选择「添加到主屏幕」。",
   "pwaChromiumHint": "把计算器安装为应用——独立窗口运行,支持离线使用。",
   "pwaInstall": "安装应用",
-  "pwaLater": "暂不"
+  "pwaLater": "暂不",
+  "cardLight": "浅色",
+  "cardDark": "深色",
+  "heroStart": "开始算分",
+  "heroReference": "邀请轮次与各州清单",
+  "language": "语言",
+  "year": "年份"
 }

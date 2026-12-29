@@ -1,20 +1,19 @@
 import React from 'react';
 import '../styles/globals.css';
-import { Noto_Serif_SC } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { ThemeProvider } from '../components/ThemeProvider';
 import SwRegister from '../components/SwRegister';
 
-const notoSerifSC = Noto_Serif_SC({
-  weight: ['300', '400', '500', '600'],
+const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-noto-serif',
+  variable: '--font-inter',
   display: 'swap',
 });
 
 export const viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F2EFE6' },
-    { media: '(prefers-color-scheme: dark)', color: '#1E1C17' },
+    { media: '(prefers-color-scheme: light)', color: '#F5F5F5' },
+    { media: '(prefers-color-scheme: dark)', color: '#060607' },
   ],
   // Standalone iOS draws the page behind the status bar; cover + explicit
   // safe-area padding (nav bar, floating elements) keeps that zone ours.
@@ -77,7 +76,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={notoSerifSC.variable}>
+    <html lang="en" suppressHydrationWarning className={inter.variable}>
       <head>
         <script
           dangerouslySetInnerHTML={{

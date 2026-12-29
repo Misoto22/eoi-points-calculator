@@ -1,8 +1,11 @@
 // src/components/TimelineChart.tsx
 'use client';
 
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useInView } from 'motion/react';
+import * as m from 'motion/react-m';
+import { EASE_OUT } from './motion';
 import { addMonths, monthsBetween } from '@/lib/timeline';
 import type { TimelineResult } from '@/lib/timeline';
 import { MIN_POINTS } from '@/data/pointsCriteria';
@@ -30,6 +33,9 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
   const [focusLine, setFocusLine] = useState<number | null>(null);
   // BCR is cached per hover session — reading it on every pointermove forces
   // synchronous layout right when frames matter most
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(rootRef, { once: true, amount: 0.3 });
+  const clipId = useId();
   const rectRef = useRef<DOMRect | null>(null);
 
   const total = Math.max(1, monthsBetween(today, horizonEnd));
@@ -125,7 +131,7 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
   const lineOpacity = (i: number) => (focusLine === null || focusLine === i ? 1 : DIM);
 
   return (
-    <div className="mt-[26px]">
+    <div ref={rootRef}>
       {/* Series key: which occupation each line style belongs to */}
       <div className="flex flex-wrap gap-x-6 gap-y-1.5 mb-3" onMouseLeave={() => setFocusLine(null)}>
         {/* Hover-only highlight — plain spans keep no-op stops out of the tab
@@ -140,7 +146,7 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
             <svg width="24" height="6" aria-hidden="true">
               <line x1="0" y1="3" x2="24" y2="3" stroke="var(--ink)" strokeWidth="1.6" strokeDasharray={DASHES[i % DASHES.length]} />
             </svg>
-            <span className="text-[0.8125rem] leading-none" style={{ fontFamily: 'var(--font-serif)' }}>{s.tag}</span>
+            <span className="text-[0.8125rem] leading-none">{s.tag}</span>
             <span className="text-[0.75rem] leading-none" style={{ color: 'var(--ink-soft)' }}>
               {seriesLabels?.[i] ?? ''}
             </span>
@@ -167,18 +173,24 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
         ))}
         <rect x={PL} y={TOP} width={W - PL - PR} height={Math.max(0, y(goal) - TOP)} fill="var(--ink)" opacity="0.045" />
         <line x1={PL} y1={y(goal)} x2={W - PR} y2={y(goal)} stroke="var(--muted)" strokeWidth="0.75" strokeDasharray="1 5" />
-        <text x={W - PR} y={y(goal) - 6} fontSize="10" fill="var(--muted)" textAnchor="end" letterSpacing="1">{t('tlGoalLine', { n: goal })}</text>
+        <text x={W - PR} y={y(goal) - 6} fontSize="10" fill="var(--muted)" textAnchor="end" >{t('tlGoalLine', { n: goal })}</text>
         <line x1={PL} y1={y(MIN_POINTS)} x2={W - PR} y2={y(MIN_POINTS)} stroke="var(--hair)" strokeWidth="0.75" strokeDasharray="1 5" />
-        <text x={W - PR} y={y(MIN_POINTS) + 14} fontSize="10" fill="var(--muted)" textAnchor="end" letterSpacing="1">{t('tlMinLine', { n: MIN_POINTS })}</text>
+        <text x={W - PR} y={y(MIN_POINTS) + 14} fontSize="10" fill="var(--muted)" textAnchor="end" >{t('tlMinLine', { n: MIN_POINTS })}</text>
 
         {/* today hairline */}
         <line x1={PL} y1={TOP} x2={PL} y2={AXIS} stroke="var(--hair)" strokeWidth="1" />
-        <text x={PL} y={TOP - 10} fontSize="10" fill="var(--muted)" letterSpacing="2">{t('tlToday')}</text>
+        <text x={PL} y={TOP - 10} fontSize="10" fill="var(--muted)" >{t('tlToday')}</text>
         {single && (
-          <text x={PL + 12} y={y(startBases[0]) - 8} fontSize="17" fontFamily="var(--font-serif)" fill="var(--ink)">{startBases[0]}</text>
+          <text x={PL + 12} y={y(startBases[0]) - 8} fontSize="17" fill="var(--ink)">{startBases[0]}</text>
         )}
 
-        {/* layered soft areas + step lines + hit areas */}
+        {/* layered soft areas + step lines + hit areas, wiped in left to right on first view */}
+        <defs>
+          <clipPath id={clipId}>
+            <m.rect x={0} y={0} height={H} initial={{ width: PL }} animate={{ width: inView ? W : PL }} transition={{ duration: 1.1, ease: EASE_OUT }} />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#${clipId})`}>
         {areas.map((a, i) => (
           <path key={i} d={a} fill="var(--ink)" opacity={0.038 * lineOpacity(i)} />
         ))}
@@ -196,11 +208,13 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
           </g>
         ))}
 
+        </g>
+
         {/* inline tag chips punched out of the lines */}
         {!single && chips.map((c) => (
           <g key={c.tag} opacity={lineOpacity(c.i)} style={{ transition: 'opacity 0.2s ease' }}>
-            <rect x={c.cx - 8} y={c.cy - 8} width="16" height="15" fill="var(--bg)" />
-            <text x={c.cx} y={c.cy + 3.5} fontSize="10.5" fontFamily="var(--font-serif)" textAnchor="middle" fill="var(--ink)">{c.tag}</text>
+            <rect x={c.cx - 8} y={c.cy - 8} width="16" height="15" fill="var(--surface)" />
+            <text x={c.cx} y={c.cy + 3.5} fontSize="10.5" textAnchor="middle" fill="var(--ink)">{c.tag}</text>
           </g>
         ))}
 
@@ -211,7 +225,6 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
             x={endX + 7}
             y={s.ly}
             fontSize="12"
-            fontFamily="var(--font-serif)"
             fill="var(--ink)"
             opacity={lineOpacity(s.i)}
             style={{ cursor: 'pointer', transition: 'opacity 0.2s ease' }}
@@ -246,7 +259,6 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
                 y={AXIS + 15}
                 fontSize={focused ? 12 : 10.5}
                 fontWeight={focused ? 600 : 400}
-                fontFamily="var(--font-serif)"
                 textAnchor="middle"
                 fill={danger ? 'var(--danger)' : focused ? 'var(--ink)' : 'var(--muted)'}
               >
@@ -272,15 +284,14 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
             {hover.rows.map((r) => (
               <circle key={r.tag} cx={hover.hx} cy={y(r.v)} r="2.6" fill="var(--ink)" opacity={lineOpacity(r.i)} />
             ))}
-            <rect x={tipX} y={TOP + 6} width={tipW} height={tipH} fill="var(--surface)" stroke="var(--hair)" strokeWidth="1" />
-            <text x={tipX + 10} y={TOP + 22} fontSize="9.5" fill="var(--muted)" letterSpacing="1" className="tabular-nums">{hover.month}</text>
+            <rect x={tipX} y={TOP + 6} width={tipW} height={tipH} rx="8" fill="var(--overlay)" stroke="var(--hair)" strokeWidth="1" />
+            <text x={tipX + 10} y={TOP + 22} fontSize="9.5" fill="var(--muted)"  className="tabular-nums">{hover.month}</text>
             {hover.rows.map((r, k) => (
               <text
                 key={r.tag}
                 x={tipX + 10}
                 y={TOP + 37 + k * 15}
                 fontSize="11"
-                fontFamily="var(--font-serif)"
                 fill="var(--ink)"
                 opacity={k === 0 ? 1 : 0.75}
                 className="tabular-nums"

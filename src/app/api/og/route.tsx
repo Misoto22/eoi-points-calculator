@@ -3,7 +3,7 @@ import { cardPalettes } from '@/data/cardThemes';
 
 export const runtime = 'edge';
 
-const C = cardPalettes.cream;
+const C = cardPalettes.light;
 const fontData = fetch(new URL('./NotoSerifSC-sub.otf', import.meta.url))
   .then((r) => r.arrayBuffer())
   .catch(() => null);   // null = render without custom font
