@@ -3,11 +3,10 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '@heroui/react';
-import SectionHeading from './SectionHeading';
+import { CardHeading } from './SectionHeading';
 import SelectField from './SelectField';
 import CheckRow from './CheckRow';
 import SubMonthRow from './SubMonthRow';
-import { RevealSection } from './motion';
 import type { PlanningDates, SharedCriteria } from '@/lib/types';
 import { isYm } from '@/lib/types';
 import { ENGLISH_VALIDITY_MONTHS, addMonths, monthsBetween, naatiExpiryMonth } from '@/lib/timeline';
@@ -48,10 +47,9 @@ function SharedCriteriaSection({
     : undefined;
 
   return (
-    <RevealSection id="criteria">
-      <SectionHeading title={t('sections.shared')} description={t('sharedNote')} />
-
-      <Card className="mt-6 gap-8 p-5 sm:p-7">
+    <section id="criteria">
+      <Card className="gap-7 rounded-[1.25rem] p-5 sm:p-6">
+        <CardHeading title={t('sections.shared')} note={t('sharedNote')} />
         <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
           {SELECT_FIELDS.map((field) => (
             <div key={field}>
@@ -116,7 +114,7 @@ function SharedCriteriaSection({
           </div>
         ))}
       </Card>
-    </RevealSection>
+    </section>
   );
 }
 

@@ -1,10 +1,10 @@
 'use client';
 
 import { memo } from 'react';
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, Chip, Disclosure } from '@heroui/react';
-import { ArrowUpRight } from 'lucide-react';
+import { Card, Chip } from '@heroui/react';
+import { ArrowUpRight, BookOpen } from 'lucide-react';
+import FrameCard from './FrameCard';
 import SectionHeading from './SectionHeading';
 import { RevealSection } from './motion';
 import type { Evaluation } from '@/lib/points';
@@ -15,105 +15,101 @@ interface ReferenceSectionProps {
   evaluation: Evaluation;
 }
 
-function ReferencePanel({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Card className="gap-0 p-0">
-      <Disclosure>
-        <Disclosure.Heading className="m-0">
-          <Disclosure.Trigger className="flex w-full items-center gap-4 rounded-3xl px-5 py-5 text-left text-base font-medium sm:px-7">
-            {title}
-            <Disclosure.Indicator className="text-muted" />
-          </Disclosure.Trigger>
-        </Disclosure.Heading>
-        <Disclosure.Content>
-          <Disclosure.Body className="px-3 pt-0 pb-4 sm:px-5">{children}</Disclosure.Body>
-        </Disclosure.Content>
-      </Disclosure>
-    </Card>
-  );
-}
-
 function ReferenceSection({ evaluation }: ReferenceSectionProps) {
   const { t } = useTranslation();
 
   const jobsWithOcc = evaluation.jobs.filter((je) => je.occupation);
 
   return (
-    <RevealSection id="reference" className="mt-20">
-      <SectionHeading title={t('sections.reference')} />
+    <RevealSection id="reference" className="mt-32">
+      <SectionHeading
+        icon={BookOpen}
+        eyebrow={t('sections.reference')}
+        lead={t('head.reference.lead')}
+        tail={t('head.reference.tail')}
+        description={t('head.reference.desc')}
+      />
 
-      <div className="mt-6 grid gap-3">
-        <ReferencePanel title={t('roundsTitle')}>
-          {/* No pass/fail marker here on purpose: `minimumPoints` is only the
+      <FrameCard
+        className="mt-10"
+        well={
+          <>
+            <h3 className="m-0 mb-3 text-base font-medium">{t('roundsTitle')}</h3>
+            {/* No pass/fail marker here on purpose: `minimumPoints` is only the
               trades floor (see data file note) — comparing the user's score
               against it would read as "you qualify" when they likely don't. */}
-          <table className="w-full border-collapse text-sm tabular-nums">
-            <thead>
-              <tr className="border-b border-border text-left text-xs text-muted">
-                <th className="py-2 pr-3 font-medium">{t('roundsDate')}</th>
-                <th className="py-2 pr-3 font-medium">{t('roundsVisa')}</th>
-                <th className="py-2 pr-3 text-right font-medium">{t('roundsMin')}</th>
-                <th className="py-2 text-right font-medium">{t('roundsInv')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {invitationRounds.map((r) => (
-                <tr key={r.date} className="border-b border-separator last:border-0">
-                  <td className="py-3 pr-3">{r.date}</td>
-                  <td className="py-3 pr-3 text-muted">{r.visa}</td>
-                  <td className="py-3 pr-3 text-right">{r.minimumPoints}</td>
-                  <td className="py-3 text-right">{r.invitations.toLocaleString('en-US')}</td>
+            <table className="w-full border-collapse text-sm tabular-nums">
+              <thead>
+                <tr className="border-b border-border text-left text-xs text-muted">
+                  <th className="py-2 pr-3 font-medium">{t('roundsDate')}</th>
+                  <th className="py-2 pr-3 font-medium">{t('roundsVisa')}</th>
+                  <th className="py-2 pr-3 text-right font-medium">{t('roundsMin')}</th>
+                  <th className="py-2 text-right font-medium">{t('roundsInv')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="mt-4 mb-0 max-w-[60rem] text-sm leading-relaxed text-muted">{t('roundsNote')}</p>
-        </ReferencePanel>
+              </thead>
+              <tbody>
+                {invitationRounds.map((r) => (
+                  <tr key={r.date} className="border-b border-separator last:border-0">
+                    <td className="py-3 pr-3">{r.date}</td>
+                    <td className="py-3 pr-3 text-muted">{r.visa}</td>
+                    <td className="py-3 pr-3 text-right">{r.minimumPoints}</td>
+                    <td className="py-3 text-right">{r.invitations.toLocaleString('en-US')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        }
+      >
+        <p className="m-0 max-w-[60rem] text-sm leading-relaxed text-muted">{t('roundsNote')}</p>
+      </FrameCard>
 
-        <ReferencePanel title={t('statesTitle')}>
-          <p className="mt-0 mb-3 max-w-[60rem] text-sm leading-relaxed text-muted">{t('statesIntro')}</p>
-          <ul className="m-0 list-none p-0">
-            {states.map((s) => {
-              // Which of the selected occupations this state can nominate, per visa
-              const jobMarks = jobsWithOcc.map((je) => ({
-                tag: String.fromCharCode(65 + je.index),
-                visas: je.pathways
-                  .filter((p) => (p.code === '190' || p.code === '491') && p.states.includes(s.code))
-                  .map((p) => p.code),
-              })).filter((mark) => mark.visas.length > 0);
+      <div className="mt-16 max-w-[46rem]">
+        <h3 className="m-0 text-xl font-medium tracking-[-0.01em]">{t('statesTitle')}</h3>
+        <p className="mt-2 mb-0 text-sm leading-relaxed text-muted">{t('statesIntro')}</p>
+      </div>
+      <ul className="m-0 mt-6 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-4">
+        {states.map((s) => {
+          // Which of the selected occupations this state can nominate, per visa
+          const jobMarks = jobsWithOcc
+            .map((je) => ({
+              tag: String.fromCharCode(65 + je.index),
+              visas: je.pathways.filter((p) => (p.code === '190' || p.code === '491') && p.states.includes(s.code)).map((p) => p.code),
+            }))
+            .filter((mark) => mark.visas.length > 0);
 
-              return (
-                <li key={s.code} className="flex items-start gap-4 border-b border-separator py-4 last:border-0">
-                  <span className="w-11 flex-none text-sm font-medium">{s.code}</span>
-                  <div className="min-w-0 flex-1 text-sm leading-normal">
-                    {t(`states.${s.code}.how`)}
-                    <span className="mt-0.5 block text-muted">{t(`states.${s.code}.tip`)}</span>
-                    {jobMarks.length > 0 && (
-                      <span className="mt-2 flex flex-wrap gap-1.5">
-                        {jobMarks.map((mark) => (
-                          <Chip key={mark.tag} size="sm" variant="soft" color="success" className="tabular-nums">
-                            {mark.tag} {mark.visas.join(' · ')}
-                          </Chip>
-                        ))}
-                      </span>
-                    )}
-                  </div>
+          return (
+            <li key={s.code} className="min-w-0">
+              <Card className="h-full gap-0 rounded-[1.25rem] p-5">
+                <div className="flex items-center justify-between">
+                  <span className="font-display text-2xl leading-none font-medium tracking-[-0.02em]">{s.code}</span>
                   <a
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="-my-2 inline-flex flex-none items-center gap-1 rounded-lg py-2 text-sm text-muted no-underline outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus"
+                    aria-label={`${s.code} ${t('visit')}`}
+                    className="-m-1 grid size-9 place-items-center rounded-full bg-default text-default-foreground outline-none transition-colors hover:bg-default-hover focus-visible:ring-2 focus-visible:ring-focus"
                   >
-                    {t('visit')}
-                    <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                    <ArrowUpRight aria-hidden="true" className="size-4" />
                   </a>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-3 mb-0 text-xs text-muted">{t('statesNote')}</p>
-        </ReferencePanel>
-      </div>
+                </div>
+                <p className="mt-5 mb-0 text-sm leading-normal font-medium text-pretty">{t(`states.${s.code}.how`)}</p>
+                <p className="mt-1.5 mb-0 text-sm leading-normal text-pretty text-muted">{t(`states.${s.code}.tip`)}</p>
+                {jobMarks.length > 0 && (
+                  <span className="mt-4 flex flex-wrap gap-1.5">
+                    {jobMarks.map((mark) => (
+                      <Chip key={mark.tag} size="sm" variant="soft" color="success" className="tabular-nums">
+                        {mark.tag} {mark.visas.join(' · ')}
+                      </Chip>
+                    ))}
+                  </span>
+                )}
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-4 mb-0 text-xs text-muted">{t('statesNote')}</p>
     </RevealSection>
   );
 }

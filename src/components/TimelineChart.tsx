@@ -20,7 +20,7 @@ interface TimelineChartProps {
   seriesLabels?: string[];
 }
 
-// One step line per assessment (monochrome dash variants). Numbers live in a
+// One step line per assessment (accent color, dash variants). Numbers live in a
 // lane under the axis; descriptions in the legend below the chart.
 const W = 720, H = 238, PL = 40, PR = 62, TOP = 30, AXIS = 182;
 const DASHES: (string | undefined)[] = [undefined, '7 4', '2 3', '9 3 2 3', '1 4'];
@@ -36,6 +36,7 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inView = useInView(rootRef, { once: true, amount: 0.3 });
   const clipId = useId();
+  const fillId = useId();
   const rectRef = useRef<DOMRect | null>(null);
 
   const total = Math.max(1, monthsBetween(today, horizonEnd));
@@ -144,7 +145,7 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
             style={{ opacity: lineOpacity(i), transition: 'opacity 0.2s ease' }}
           >
             <svg width="24" height="6" aria-hidden="true">
-              <line x1="0" y1="3" x2="24" y2="3" stroke="var(--ink)" strokeWidth="1.6" strokeDasharray={DASHES[i % DASHES.length]} />
+              <line x1="0" y1="3" x2="24" y2="3" stroke="var(--accent)" strokeWidth="1.6" strokeDasharray={DASHES[i % DASHES.length]} />
             </svg>
             <span className="text-[0.8125rem] leading-none">{s.tag}</span>
             <span className="text-[0.75rem] leading-none" style={{ color: 'var(--ink-soft)' }}>
@@ -181,7 +182,7 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
         <line x1={PL} y1={TOP} x2={PL} y2={AXIS} stroke="var(--hair)" strokeWidth="1" />
         <text x={PL} y={TOP - 10} fontSize="10" fill="var(--muted)" >{t('tlToday')}</text>
         {single && (
-          <text x={PL + 12} y={y(startBases[0]) - 8} fontSize="17" fill="var(--ink)">{startBases[0]}</text>
+          <text x={PL + 12} y={y(startBases[0]) + 20} fontSize="15" fontWeight="500" fill="var(--ink)">{startBases[0]}</text>
         )}
 
         {/* layered soft areas + step lines + hit areas, wiped in left to right on first view */}
@@ -189,17 +190,21 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
           <clipPath id={clipId}>
             <m.rect x={0} y={0} height={H} initial={{ width: PL }} animate={{ width: inView ? W : PL }} transition={{ duration: 1.1, ease: EASE_OUT }} />
           </clipPath>
+          <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="var(--accent)" stopOpacity="0.28" />
+            <stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
+          </linearGradient>
         </defs>
         <g clipPath={`url(#${clipId})`}>
         {areas.map((a, i) => (
-          <path key={i} d={a} fill="var(--ink)" opacity={0.038 * lineOpacity(i)} />
+          <path key={i} d={a} fill={`url(#${fillId})`} opacity={(series.length > 1 ? 0.5 : 1) * lineOpacity(i)} />
         ))}
         {series.map((s, i) => (
           <g key={s.tag} style={{ transition: 'opacity 0.2s ease' }} opacity={lineOpacity(i)}>
-            <path d={s.d} fill="none" stroke="var(--ink)" strokeWidth={focusLine === i ? 2 : 1.6} strokeLinejoin="round" strokeDasharray={DASHES[i % DASHES.length]} />
+            <path d={s.d} fill="none" stroke="var(--accent)" strokeWidth={focusLine === i ? 2.6 : 2.2} strokeLinejoin="round" strokeDasharray={DASHES[i % DASHES.length]} />
             {s.dots.map((dot, k) => (
               <g key={k}>
-                <circle cx={dot.ex} cy={dot.ey} r="3.5" fill={dot.up ? 'var(--ink)' : 'none'} stroke={dot.up ? 'var(--ink)' : 'var(--danger)'} strokeWidth="1.5" />
+                <circle cx={dot.ex} cy={dot.ey} r="3.5" fill={dot.up ? 'var(--accent)' : 'var(--background)'} stroke={dot.up ? 'var(--accent)' : 'var(--danger)'} strokeWidth="1.5" />
                 <line x1={dot.ex} y1={dot.ey + 5} x2={dot.ex} y2={AXIS} stroke="var(--hair)" strokeWidth="0.55" />
               </g>
             ))}
@@ -213,7 +218,7 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
         {/* inline tag chips punched out of the lines */}
         {!single && chips.map((c) => (
           <g key={c.tag} opacity={lineOpacity(c.i)} style={{ transition: 'opacity 0.2s ease' }}>
-            <rect x={c.cx - 8} y={c.cy - 8} width="16" height="15" fill="var(--surface)" />
+            <rect x={c.cx - 8} y={c.cy - 8} width="16" height="15" fill="var(--background)" />
             <text x={c.cx} y={c.cy + 3.5} fontSize="10.5" textAnchor="middle" fill="var(--ink)">{c.tag}</text>
           </g>
         ))}
@@ -272,7 +277,7 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
         })}
 
         {/* axis + year ticks */}
-        <line x1={PL} y1={AXIS} x2={W - PR} y2={AXIS} stroke="var(--ink)" strokeWidth="1" />
+        <line x1={PL} y1={AXIS} x2={W - PR} y2={AXIS} stroke="var(--hair)" strokeWidth="1" />
         {years.map((yr) => (
           <text key={yr} x={xDate(`${yr}-01`)} y={H - 4} fontSize="9.5" fill="var(--muted)" textAnchor="middle">{yr}</text>
         ))}
@@ -282,7 +287,7 @@ function TimelineChart({ timeline, goal, today, focusEventIndex = null, seriesLa
           <g aria-hidden="true" style={{ pointerEvents: 'none' }}>
             <line x1={hover.hx} y1={TOP} x2={hover.hx} y2={AXIS} stroke="var(--muted)" strokeWidth="0.75" strokeDasharray="2 3" />
             {hover.rows.map((r) => (
-              <circle key={r.tag} cx={hover.hx} cy={y(r.v)} r="2.6" fill="var(--ink)" opacity={lineOpacity(r.i)} />
+              <circle key={r.tag} cx={hover.hx} cy={y(r.v)} r="3" fill="var(--accent)" opacity={lineOpacity(r.i)} />
             ))}
             <rect x={tipX} y={TOP + 6} width={tipW} height={tipH} rx="8" fill="var(--overlay)" stroke="var(--hair)" strokeWidth="1" />
             <text x={tipX + 10} y={TOP + 22} fontSize="9.5" fill="var(--muted)"  className="tabular-nums">{hover.month}</text>

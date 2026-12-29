@@ -41,7 +41,7 @@ All point values, pathway rules and per-state occupation lists live in `src/data
 | **UI Library** | React 19, HeroUI 3, Lucide icons       |
 | **Motion**     | Motion (`motion/react`), CSS           |
 | **Styling**    | Tailwind CSS 4 (CSS-first config)      |
-| **Type**       | Inter + system Chinese sans            |
+| **Type**       | Host Grotesk + Inter + system Chinese  |
 | **Export**     | Canvas share-card renderer             |
 | **i18n**       | i18next + react-i18next                |
 | **Testing**    | Vitest                                 |

@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, ToggleButton, ToggleButtonGroup } from '@heroui/react';
-import { Moon, Sun } from 'lucide-react';
+import { Button } from '@heroui/react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import Hero from './Hero';
+import Logo from './Logo';
 import { EASE_OUT } from './motion';
 import { useTheme } from './ThemeProvider';
 
@@ -15,7 +17,7 @@ export function todayLabel(): string {
   return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`;
 }
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { href: '#criteria', key: 'sections.shared' },
   { href: '#assessments', key: 'sections.jobs' },
   { href: '#comparison', key: 'cmp.nav' },
@@ -23,10 +25,16 @@ const NAV_ITEMS = [
   { href: '#reference', key: 'sections.reference' },
 ];
 
+const navLink =
+  'rounded-full text-muted no-underline outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus';
+const pill =
+  'inline-flex items-center justify-center rounded-full text-sm font-medium no-underline outline-none transition-[transform,background-color,opacity] duration-200 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+
 /** Floating bar: transparent at the top, a narrower frosted pill once scrolled */
 function NavBar() {
   const { t, i18n } = useTranslation();
   const { theme, setTheme } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // In standalone mode the body is the scroller (see globals.css), so
   // listen on both — scroll events don't bubble from body to window.
@@ -42,51 +50,51 @@ function NavBar() {
     };
   }, []);
 
-  const lang = i18n.language?.startsWith('zh') ? 'zh' : 'en';
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  const isZh = i18n.language?.startsWith('zh');
   // Header only renders after HomeClient's mounted gate, so matchMedia is safe
   const isDark = theme === 'system'
     ? window.matchMedia('(prefers-color-scheme: dark)').matches
     : theme === 'dark';
 
   return (
-    <div className="sticky top-0 z-40 px-3" style={{ paddingTop: 'calc(12px + env(safe-area-inset-top, 0px))' }}>
+    <div className="sticky top-0 z-40 px-3 sm:px-6" style={{ paddingTop: 'calc(16px + env(safe-area-inset-top, 0px))' }}>
       <div
-        className={`mx-auto flex h-14 items-center justify-between gap-4 rounded-full border pr-2.5 pl-5 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-out ${
-          scrolled
-            ? 'max-w-[58rem] border-border bg-surface/80 shadow-overlay backdrop-blur-xl'
-            : 'max-w-[75rem] border-transparent'
+        aria-hidden="true"
+        className={`nav-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 transition-opacity duration-300 ${scrolled ? 'opacity-100' : 'opacity-0'}`}
+      />
+      <div
+        className={`relative mx-auto flex h-14 items-center justify-between gap-4 rounded-full pr-2.5 pl-5 ring-1 transition-[max-width,background-color,box-shadow] duration-500 ease-out ring-inset ${
+          scrolled || menuOpen
+            ? 'max-w-[60rem] bg-default/80 ring-border backdrop-blur-lg'
+            : 'max-w-[72rem] ring-transparent'
         }`}
       >
-        <span className="flex-none text-[0.9375rem] font-semibold tracking-[-0.02em]">EOI Points</span>
+        <a href="#top" className="rounded-lg text-foreground no-underline outline-none focus-visible:ring-2 focus-visible:ring-focus"><Logo /></a>
 
-        <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex">
+        <nav className="hidden items-center whitespace-nowrap lg:flex">
           {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="rounded-full px-3 py-2 text-sm text-muted no-underline outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus"
-            >
-              {t(item.key)}
-            </a>
+            <a key={item.href} href={item.href} className={`px-3 py-2 text-sm font-medium ${navLink}`}>{t(item.key)}</a>
           ))}
         </nav>
 
-        <div className="flex flex-none items-center gap-1.5">
-          <ToggleButtonGroup
-            aria-label={t('language')}
+        <div className="flex flex-none items-center gap-0.5">
+          <Button
+            variant="ghost"
             size="sm"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={[lang]}
-            onSelectionChange={(keys) => {
-              const [next] = keys;
-              if (next) i18n.changeLanguage(String(next));
-            }}
+            className="rounded-full px-3 text-muted"
+            aria-label={`${t('language')}: ${isZh ? 'English' : '中文'}`}
+            onPress={() => i18n.changeLanguage(isZh ? 'en' : 'zh')}
           >
-            <ToggleButton id="zh">中文</ToggleButton>
-            <ToggleButton id="en">EN</ToggleButton>
-          </ToggleButtonGroup>
-          <Button isIconOnly variant="ghost" className="rounded-full" aria-label={t('themeHint')} onPress={() => setTheme(isDark ? 'light' : 'dark')}>
+            {isZh ? 'EN' : '中文'}
+          </Button>
+          <Button isIconOnly size="sm" variant="ghost" className="rounded-full text-muted" aria-label={t('themeHint')} onPress={() => setTheme(isDark ? 'light' : 'dark')}>
             <m.span
               key={isDark ? 'dark' : 'light'}
               className="grid place-items-center"
@@ -97,14 +105,41 @@ function NavBar() {
               {isDark ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
             </m.span>
           </Button>
+          <a href="#criteria" className={`${pill} ml-2 h-9 bg-foreground px-4 text-background hover:opacity-85 max-sm:hidden`}>{t('heroStart')}</a>
+          <Button
+            isIconOnly
+            size="sm"
+            variant="ghost"
+            className="rounded-full lg:hidden"
+            aria-label={t('menu')}
+            aria-expanded={menuOpen}
+            onPress={() => setMenuOpen((o) => !o)}
+          >
+            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </Button>
         </div>
+
+        <AnimatePresence>
+          {menuOpen && (
+            <m.nav
+              className="absolute inset-x-0 top-full mt-2 grid origin-top gap-1 rounded-3xl bg-overlay p-3 shadow-overlay lg:hidden"
+              initial={{ opacity: 0, y: -8, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.97 }}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+            >
+              {NAV_ITEMS.map((item) => (
+                <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className={`px-4 py-3 text-base font-medium ${navLink}`}>
+                  {t(item.key)}
+                </a>
+              ))}
+            </m.nav>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
 }
-
-const heroLinkBase =
-  'inline-flex h-12 items-center rounded-full px-6 text-[0.9375rem] font-medium no-underline outline-none transition-[transform,background-color,opacity] duration-200 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 export default function Header() {
   const { t } = useTranslation();
@@ -114,15 +149,15 @@ export default function Header() {
     // position:sticky can pin it for the whole page, not just the header.
     <>
       <NavBar />
-      <Hero title={t('title')} subtitle={t('subtitle')} sweep>
+      <Hero title={t('title')} subtitle={t('subtitle')}>
         <m.div
-          className="flex flex-wrap justify-center gap-3"
-          initial={{ opacity: 0, y: 16 }}
+          className="flex flex-col justify-center gap-3 sm:flex-row"
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
         >
-          <a href="#criteria" className={`${heroLinkBase} bg-foreground text-background hover:opacity-85`}>{t('heroStart')}</a>
-          <a href="#comparison" className={`${heroLinkBase} bg-default text-default-foreground hover:bg-default-hover`}>{t('heroCompare')}</a>
+          <a href="#criteria" className={`${pill} h-12 bg-foreground px-5 text-background hover:opacity-85 sm:h-10`}>{t('heroStart')}</a>
+          <a href="#comparison" className={`${pill} h-12 bg-default px-5 text-default-foreground hover:bg-default-hover sm:h-10`}>{t('heroCompare')}</a>
         </m.div>
       </Hero>
     </>

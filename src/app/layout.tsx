@@ -1,6 +1,6 @@
 import React from 'react';
 import '../styles/globals.css';
-import { Inter } from 'next/font/google';
+import { Host_Grotesk, Inter } from 'next/font/google';
 import { ThemeProvider } from '../components/ThemeProvider';
 import SwRegister from '../components/SwRegister';
 import { SITE_NAME, SITE_URL } from '../lib/seo';
@@ -8,6 +8,14 @@ import { SITE_NAME, SITE_URL } from '../lib/seo';
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
+  display: 'swap',
+});
+
+// Headlines and scores only
+const hostGrotesk = Host_Grotesk({
+  subsets: ['latin'],
+  weight: '500',
+  variable: '--font-host-grotesk',
   display: 'swap',
 });
 
@@ -56,7 +64,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={inter.variable}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${hostGrotesk.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

@@ -3,6 +3,7 @@
 
 @theme {
   --font-sans: var(--font-inter), 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-display: var(--font-host-grotesk), var(--font-inter), 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
   /* Two-column desktop layout kicks in here (inputs left, sticky results right) */
   --breakpoint-wide: 68rem;
 }
@@ -14,10 +15,8 @@
  */
 :root {
   --radius: 0.625rem;
-  --accent: oklch(0.55 0.2 257);
+  --accent: oklch(0.57 0.205 257);
   --focus: var(--accent);
-  --glow: oklch(0.72 0.14 250 / 0.28);
-  --glow-2: oklch(0.75 0.13 300 / 0.2);
 
   /* Aliases used by the timeline chart */
   --ink: var(--foreground);
@@ -34,8 +33,6 @@
 .dark {
   --accent: oklch(0.6 0.19 256);
   --danger: oklch(0.68 0.19 24.6);
-  --glow: oklch(0.5 0.19 256 / 0.34);
-  --glow-2: oklch(0.45 0.18 300 / 0.24);
   /* Re-resolve the aliases against the dark tokens */
   --ink: var(--foreground);
   --ink-soft: color-mix(in oklab, var(--foreground) 80%, var(--background));
@@ -89,38 +86,51 @@ section[id] {
   }
 }
 
-/* Soft light behind the hero */
-.hero-glow {
-  position: absolute;
-  /* Overscan so the drift never exposes an edge */
-  inset: -8rem -10% auto;
-  height: 38rem;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(38rem 22rem at 38% 30%, var(--glow), transparent 70%),
-    radial-gradient(34rem 20rem at 66% 40%, var(--glow-2), transparent 70%);
-  animation: glow-drift 16s ease-in-out infinite alternate;
+/* Two-tone display headlines: strong first half, faded second half */
+.headline {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  word-spacing: -0.06em;
+  word-break: keep-all;
 }
 
-@keyframes glow-drift {
-  from { transform: translate3d(-3%, 0, 0) scale(1); }
-  to { transform: translate3d(3%, 4%, 0) scale(1.08); }
+.headline-tail {
+  color: color-mix(in oklab, var(--foreground) 42%, var(--background));
 }
 
-/* One light sweep across the muted half of the headline. The resting color
-   equals plain muted text, so the server-rendered headline never flashes. */
-.hero-sweep {
-  color: transparent;
-  background: linear-gradient(100deg, var(--muted) 42%, var(--accent) 50%, var(--muted) 58%) 100% 0 / 260% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  animation: hero-sweep 1.8s cubic-bezier(0.3, 0, 0.2, 1) 0.3s both;
+.dark .headline-tail {
+  color: color-mix(in oklab, var(--foreground) 56%, var(--background));
 }
 
-@keyframes hero-sweep {
-  from { background-position: 100% 0; }
-  to { background-position: 0% 0; }
+/* Full-bleed color panels that the product UI floats on */
+.stage {
+  background: var(--stage-color) var(--stage-image) center / cover no-repeat;
+}
+
+.stage-blue {
+  --stage-color: #6d9cf8;
+  --stage-image: url('/textures/stage-light.webp');
+}
+
+.stage-lavender {
+  --stage-color: #e6dafa;
+  --stage-image: url('/textures/compare-light.webp');
+}
+
+.dark .stage-blue {
+  --stage-color: #1b3489;
+  --stage-image: url('/textures/stage-dark.webp');
+}
+
+.dark .stage-lavender {
+  --stage-color: #3d2c85;
+  --stage-image: url('/textures/compare-dark.webp');
+}
+
+/* Page content fades out under the floating bar */
+.nav-fade {
+  background: linear-gradient(var(--background) 20%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

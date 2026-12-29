@@ -2,17 +2,24 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChartSpline, CircleHelp, Files, ListChecks, Route } from 'lucide-react';
 import { LANG_PATHS } from '@/lib/seo';
 import type { SiteLang } from '@/lib/seo';
 
-interface Entry { q: string; a: string }
+interface Entry {
+  q: string;
+  a: string;
+}
 
 // Server-rendered explainer text, so the page says what it does before any
 // JavaScript runs. Point values are deliberately absent: they live in src/data
 // and would silently go stale here.
-const CONTENT: Record<SiteLang, { heading: string; entries: Entry[]; other: { lang: SiteLang; hrefLang: string; label: string } }> = {
+const CONTENT: Record<
+  SiteLang,
+  { heading: [string, string]; entries: Entry[]; other: { lang: SiteLang; hrefLang: string; label: string } }
+> = {
   en: {
-    heading: 'About this calculator',
+    heading: ['About EOI points,', 'briefly answered.'],
     entries: [
       {
         q: 'What is an EOI?',
@@ -38,7 +45,7 @@ const CONTENT: Record<SiteLang, { heading: string; entries: Entry[]; other: { la
     other: { lang: 'zh', hrefLang: 'zh-Hans', label: '中文版' },
   },
   zh: {
-    heading: '关于本计算器',
+    heading: ['关于 EOI 打分，', '你可能想知道。'],
     entries: [
       {
         q: '什么是 EOI？',
@@ -65,6 +72,9 @@ const CONTENT: Record<SiteLang, { heading: string; entries: Entry[]; other: { la
   },
 };
 
+/** One per entry, in the same order in both languages */
+const ICONS = [CircleHelp, Route, ListChecks, Files, ChartSpline];
+
 export default function SeoContent({ lang: serverLang }: { lang: SiteLang }) {
   // The server renders the URL's language; once mounted, follow the visitor's
   // choice like the rest of the page does.
@@ -74,15 +84,23 @@ export default function SeoContent({ lang: serverLang }: { lang: SiteLang }) {
   const lang: SiteLang = mounted && i18n.language ? (i18n.language.startsWith('zh') ? 'zh' : 'en') : serverLang;
   const { heading, entries, other } = CONTENT[lang];
   return (
-    <section lang={lang === 'zh' ? 'zh-Hans' : 'en'} className="mt-20">
-      <h2 className="m-0 text-2xl font-medium tracking-[-0.02em]">{heading}</h2>
-      <div className="mt-8 grid gap-x-16 gap-y-8 wide:grid-cols-2">
-        {entries.map(({ q, a }) => (
-          <div key={q}>
-            <h3 className="m-0 text-base font-medium">{q}</h3>
-            <p className="mt-2 mb-0 max-w-[60rem] text-sm leading-relaxed text-muted">{a}</p>
-          </div>
-        ))}
+    <section lang={lang === 'zh' ? 'zh-Hans' : 'en'} className="mt-32">
+      <h2 className="headline m-0 text-center text-[clamp(2.125rem,4vw,3rem)] leading-none">
+        {heading[0]} <span className="headline-tail mt-0.5 block">{heading[1]}</span>
+      </h2>
+      <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {entries.map(({ q, a }, i) => {
+          const Icon = ICONS[i];
+          return (
+            <div key={q}>
+              <span className="grid size-10 place-items-center rounded-xl bg-default" aria-hidden="true">
+                <Icon className="size-4" strokeWidth={2.4} />
+              </span>
+              <h3 className="mt-5 mb-0 text-base font-medium">{q}</h3>
+              <p className="mt-2 mb-0 max-w-[60rem] text-sm leading-relaxed text-muted">{a}</p>
+            </div>
+          );
+        })}
       </div>
       {/* A real link so crawlers find the other language; the handler only stores
           the choice (changeLanguage would re-render and swap href mid-click) */}
@@ -91,7 +109,7 @@ export default function SeoContent({ lang: serverLang }: { lang: SiteLang }) {
         hrefLang={other.hrefLang}
         onClick={() => i18n.services.languageDetector?.cacheUserLanguage(other.lang)}
         lang={other.hrefLang}
-        className="mt-8 inline-block text-sm text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+        className="mx-auto mt-12 block w-fit text-sm text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
       >
         {other.label}
       </a>

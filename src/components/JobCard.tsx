@@ -72,12 +72,12 @@ function JobCard({
   }
 
   return (
-    <Card className="gap-0 p-0">
+    <Card className="gap-0 rounded-[1.25rem] p-0">
       <Disclosure isExpanded={!collapsed} onExpandedChange={() => onToggle(job.id)}>
         <div className="flex items-center gap-1 pr-3">
           <Disclosure.Heading className="m-0 min-w-0 flex-1">
-            <Disclosure.Trigger className="flex w-full items-center gap-3 rounded-3xl px-5 py-4 text-left sm:px-7">
-              <span className="grid size-8 flex-none place-items-center rounded-full bg-fill text-sm font-medium">{tag}</span>
+            <Disclosure.Trigger className="flex w-full items-center gap-3 rounded-[1.25rem] px-5 py-4 text-left sm:px-6">
+              <span className="grid size-8 flex-none place-items-center rounded-[0.625rem] bg-accent-soft font-display text-sm font-medium text-accent-soft-foreground">{tag}</span>
               <span className="min-w-0 flex-1 truncate text-sm font-medium">
                 {occ ? (lang === 'zh' ? occ.zh : occ.en) : <span className="text-muted">{t('jobCaps')}</span>}
               </span>
@@ -103,7 +103,7 @@ function JobCard({
         </div>
 
         <Disclosure.Content>
-          <Disclosure.Body className="grid gap-6 px-3 pt-1 pb-4 sm:px-5 sm:pb-5">
+          <Disclosure.Body className="grid gap-6 px-3 pt-1 pb-4 sm:px-4 sm:pb-5">
             <OccupationField key={lang} anzsco={job.anzsco} lang={lang} onChange={(anzsco) => patch({ anzsco })} />
 
             <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">

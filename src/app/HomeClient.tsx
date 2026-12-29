@@ -4,12 +4,13 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Skeleton } from '@heroui/react';
-import { Plus } from 'lucide-react';
+import { Calculator, Plus } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
-import SectionHeading from '@/components/SectionHeading';
+import Footer from '@/components/Footer';
+import { CardHeading } from '@/components/SectionHeading';
 import SharedCriteriaSection from '@/components/SharedCriteriaSection';
 import JobCard from '@/components/JobCard';
 import ResultsBand from '@/components/ResultsBand';
@@ -20,7 +21,7 @@ import ExportModal from '@/components/ExportModal';
 import FloatingChip from '@/components/FloatingChip';
 import InstallPrompt from '@/components/InstallPrompt';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { EASE_OUT, MotionProvider, RevealSection } from '@/components/motion';
+import { EASE_OUT, MotionProvider } from '@/components/motion';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { evaluate } from '@/lib/points';
 import type { JobAssessment, PlanningDates, SharedCriteria } from '@/lib/types';
@@ -37,35 +38,37 @@ interface HomeClientProps {
   children?: ReactNode;
 }
 
+/** Color panel, and the app window floating on it */
+const STAGE = 'mx-auto max-w-[88rem] rounded-[1.75rem] p-2 sm:rounded-[3rem] sm:p-8 wide:px-[6.5rem] wide:py-12';
+const WINDOW =
+  'rounded-[1.375rem] bg-background/90 p-2 shadow-[0_28px_70px_-20px_rgb(0_0_0/0.35)] ring-1 ring-black/5 sm:rounded-[1.75rem] sm:p-3';
+
 // This is what the server sends and what crawlers without JavaScript read, so
 // it carries the real heading and the page's text content.
 function PageSkeleton({ heading, children }: HomeClientProps) {
   return (
     <div className="relative isolate overflow-x-clip">
-      <div className="hero-glow" aria-hidden="true" />
       {/* Full viewport height keeps `children` below the fold, so swapping in
           the taller calculator causes no visible layout shift */}
       <div className="min-h-screen">
         {/* Same height as the nav bar, so the headline stays put on swap */}
-        <div style={{ height: 'calc(68px + env(safe-area-inset-top, 0px))' }} />
+        <div style={{ height: 'calc(72px + env(safe-area-inset-top, 0px))' }} />
         <Hero title={heading.title} subtitle={heading.subtitle}>
-          <div className="h-12" />
+          <div className="h-27 sm:h-10" />
         </Hero>
-        <div className="mx-auto grid max-w-[75rem] gap-10 px-5 wide:grid-cols-[minmax(0,1fr)_25rem]">
-          <Skeleton className="h-96 rounded-3xl" />
-          <Skeleton className="h-96 rounded-3xl" />
+        <div className="px-2 sm:px-4">
+          <div className={`stage stage-blue ${STAGE}`}>
+            <div className={`${WINDOW} grid gap-3 wide:grid-cols-[minmax(0,1fr)_23rem]`}>
+              <Skeleton className="h-[32rem] rounded-[1.25rem]" />
+              <Skeleton className="h-[32rem] rounded-[1.25rem]" />
+            </div>
+          </div>
         </div>
       </div>
-      <div className="mx-auto max-w-[75rem] px-5">{children}</div>
+      <div className="mx-auto max-w-[74.5rem] px-5">{children}</div>
     </div>
   );
 }
-
-const FOOTER_LINKS = [
-  { href: 'https://github.com/Misoto22/eoi-points-calculator', label: 'GitHub' },
-  { href: 'https://www.linkedin.com/in/henry-misoto22/', label: 'LinkedIn' },
-  { href: 'https://misoto22.com/r/eoi', label: 'Website' },
-];
 
 const PageContent = ({ heading, children }: HomeClientProps) => {
   const { t, ready } = useTranslation();
@@ -105,7 +108,10 @@ const PageContent = ({ heading, children }: HomeClientProps) => {
   // Persist to localStorage + keep the URL shareable (debounced)
   const firstRender = useRef(true);
   useEffect(() => {
-    if (firstRender.current) { firstRender.current = false; return; }
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
     const id = setTimeout(() => {
       persistState(shared, jobs, dates);
       const qs = mergeQueryString(window.location.search, shared, jobs, dates);
@@ -118,10 +124,7 @@ const PageContent = ({ heading, children }: HomeClientProps) => {
   useEffect(() => {
     const el = bandRef.current;
     if (!el || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(
-      (entries) => setChipShown(!entries[0].isIntersecting),
-      { threshold: 0.05 },
-    );
+    const io = new IntersectionObserver((entries) => setChipShown(!entries[0].isIntersecting), { threshold: 0.05 });
     io.observe(el);
     return () => io.disconnect();
   }, [ready, mounted]);
@@ -138,14 +141,20 @@ const PageContent = ({ heading, children }: HomeClientProps) => {
     setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, ...patch } : j)));
   }, []);
 
-  const removeJob = useCallback((id: string) => {
-    setJobs((prev) => prev.filter((j) => j.id !== id));
-    if (openJobId === id) setOpenJobId(null);
-  }, [openJobId]);
+  const removeJob = useCallback(
+    (id: string) => {
+      setJobs((prev) => prev.filter((j) => j.id !== id));
+      if (openJobId === id) setOpenJobId(null);
+    },
+    [openJobId],
+  );
 
-  const toggleJob = useCallback((id: string) => {
-    setOpenJobId(openJobId === id ? null : id);
-  }, [openJobId]);
+  const toggleJob = useCallback(
+    (id: string) => {
+      setOpenJobId(openJobId === id ? null : id);
+    },
+    [openJobId],
+  );
 
   const addJob = useCallback(() => {
     const nj = newJob();
@@ -159,7 +168,9 @@ const PageContent = ({ heading, children }: HomeClientProps) => {
   const handleCopyLink = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-    } catch { /* clipboard unavailable */ }
+    } catch {
+      /* clipboard unavailable */
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   }, []);
@@ -180,7 +191,7 @@ const PageContent = ({ heading, children }: HomeClientProps) => {
     const bodyScrolls = document.documentElement.classList.contains('standalone');
     const currentTop = bodyScrolls ? document.body.scrollTop : window.scrollY;
     const behavior: ScrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    const target = { top: el.getBoundingClientRect().top + currentTop - 96, behavior };
+    const target = { top: el.getBoundingClientRect().top + currentTop - 88, behavior };
     if (bodyScrolls) document.body.scrollTo(target);
     else window.scrollTo(target);
   }, []);
@@ -191,136 +202,112 @@ const PageContent = ({ heading, children }: HomeClientProps) => {
 
   return (
     <div className="relative isolate overflow-x-clip">
-      <div className="hero-glow" aria-hidden="true" />
       <Header />
 
+      {/* The calculator: an app window on a color panel. ≥wide, inputs flow on the
+          left and the results card sits sticky on the right; below that, DOM order. */}
+      <m.div
+        className="px-2 sm:px-4"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.15, ease: EASE_OUT }}
+      >
+        <div className={`stage stage-blue ${STAGE}`}>
+          <div className={WINDOW}>
+            <div className="flex h-11 items-center gap-2 px-3 pb-2 text-sm font-medium">
+              <Calculator aria-hidden="true" className="size-4 text-accent" strokeWidth={2.4} />
+              {t('footNav')}
+            </div>
+            {/* No items-start here: the right grid item must stretch to the full row
+                height or the sticky panel has no room to travel. */}
+            <div className="grid gap-2 sm:gap-3 wide:grid-cols-[minmax(0,1fr)_23rem]">
+              <div className="min-w-0">
+                <SharedCriteriaSection
+                  shared={derived.shared}
+                  onPatch={patchShared}
+                  ageLocked={isYm(dates.birth)}
+                  dates={dates}
+                  onDatesPatch={patchDates}
+                  today={today}
+                />
+
+                <section id="assessments" className="mt-8">
+                  <div className="px-3 pb-4 sm:px-6">
+                    <CardHeading title={t('sections.jobs')} note={t('jobsNote')} />
+                  </div>
+                  <AnimatePresence initial={false}>
+                    {jobs.map((job, i) => (
+                      <m.div
+                        key={job.id}
+                        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.3, ease: EASE_OUT }}
+                        className="mb-2"
+                      >
+                        <JobCard
+                          job={derived.jobs[i]}
+                          evaluation={evaluation.jobs[i]}
+                          canRemove={jobs.length > 1}
+                          ausWorkLocked={isYm(job.ausWorkStart)}
+                          overseasWorkLocked={isYm(job.overseasWorkStart)}
+                          collapsed={openJobId !== job.id}
+                          onPatch={patchJob}
+                          onRemove={removeJob}
+                          onToggle={toggleJob}
+                        />
+                      </m.div>
+                    ))}
+                  </AnimatePresence>
+                  {jobs.length < MAX_JOBS && (
+                    <Button fullWidth variant="tertiary" className="h-12 rounded-[1.25rem] md:h-12" onPress={addJob}>
+                      <Plus aria-hidden="true" />
+                      {t('addJob')}
+                    </Button>
+                  )}
+                </section>
+              </div>
+
+              <div className="min-w-0">
+                {/* top offset clears the floating nav bar */}
+                <div className="wide:sticky wide:top-[5.5rem]">
+                  <ResultsBand
+                    evaluation={evaluation}
+                    shared={shared}
+                    goal={goalPoints}
+                    onGoalChange={setGoalPoints}
+                    onOpenExport={openExport}
+                    onCopyLink={handleCopyLink}
+                    copied={copied}
+                    onReset={handleReset}
+                    bandRef={bandRef}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </m.div>
+
       <div
-        className="mx-auto max-w-[75rem]"
+        className="mx-auto max-w-[74.5rem]"
         // Landscape on notched phones: keep content clear of the sensor housing
         style={{
           paddingLeft: 'max(20px, env(safe-area-inset-left))',
           paddingRight: 'max(20px, env(safe-area-inset-right))',
         }}
       >
-        {/* ≥wide: inputs flow in the left column, the results card sits sticky on the right.
-            Below the breakpoint the grid collapses and DOM order is the layout. */}
-        {/* No items-start here: the right grid item must stretch to the full row
-            height or the sticky panel has no room to travel. */}
-        <div className="wide:grid wide:grid-cols-[minmax(0,1fr)_25rem] wide:gap-x-10">
-          <div className="min-w-0">
-            <SharedCriteriaSection
-              shared={derived.shared}
-              onPatch={patchShared}
-              ageLocked={isYm(dates.birth)}
-              dates={dates}
-              onDatesPatch={patchDates}
-              today={today}
-            />
-
-            <RevealSection id="assessments" className="mt-20">
-              <SectionHeading title={t('sections.jobs')} description={t('jobsNote')} />
-
-              <div className="mt-6">
-                <AnimatePresence initial={false}>
-                  {jobs.map((job, i) => (
-                    <m.div
-                      key={job.id}
-                      initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.3, ease: EASE_OUT }}
-                      className="mb-3"
-                    >
-                      <JobCard
-                        job={derived.jobs[i]}
-                        evaluation={evaluation.jobs[i]}
-                        canRemove={jobs.length > 1}
-                        ausWorkLocked={isYm(job.ausWorkStart)}
-                        overseasWorkLocked={isYm(job.overseasWorkStart)}
-                        collapsed={openJobId !== job.id}
-                        onPatch={patchJob}
-                        onRemove={removeJob}
-                        onToggle={toggleJob}
-                      />
-                    </m.div>
-                  ))}
-                </AnimatePresence>
-              </div>
-
-              {jobs.length < MAX_JOBS && (
-                <Button fullWidth variant="tertiary" className="h-12 rounded-3xl md:h-12" onPress={addJob}>
-                  <Plus aria-hidden="true" />
-                  {t('addJob')}
-                </Button>
-              )}
-            </RevealSection>
-          </div>
-
-          {/* One results card everywhere: in document order on narrow
-              screens, a sticky right panel on wide ones. */}
-          <div className="mt-20 min-w-0 wide:col-start-2 wide:row-span-2 wide:row-start-1 wide:mt-0">
-            {/* top offset clears the floating nav bar */}
-            <div className="wide:sticky wide:top-24">
-              <ResultsBand
-                evaluation={evaluation}
-                shared={shared}
-                goal={goalPoints}
-                onGoalChange={setGoalPoints}
-                onOpenExport={openExport}
-                onCopyLink={handleCopyLink}
-                copied={copied}
-                onReset={handleReset}
-                bandRef={bandRef}
-              />
-            </div>
-          </div>
-
-          <div className="min-w-0 wide:col-start-1 wide:row-start-2">
-            <ComparisonSection shared={shared} jobs={jobs} dates={dates} today={today} />
-            <TimelineSection
-              dates={dates}
-              jobs={jobs}
-              timeline={timeline}
-              goal={goalPoints}
-              today={today}
-            />
-          </div>
-        </div>
-
+        <ComparisonSection shared={shared} jobs={jobs} dates={dates} today={today} />
+        <TimelineSection dates={dates} jobs={jobs} timeline={timeline} goal={goalPoints} today={today} />
         <ReferenceSection evaluation={evaluation} />
-
         {children}
-
-        <footer className="mt-24 flex flex-col gap-5 border-t border-separator pt-8 pb-28 text-sm wide:pb-12 text-muted">
-          <p className="m-0 max-w-[60rem] leading-relaxed">{t('disclaimer')}</p>
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <span>© 2026 Henry Chen</span>
-            <div className="flex gap-5">
-              {FOOTER_LINKS.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded text-muted no-underline outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
-          </div>
-        </footer>
+        <Footer />
       </div>
 
       <FloatingChip visible={chipVisible} total={bareScore} onClick={scrollToResults} />
       <InstallPrompt />
 
-      <ExportModal
-        open={exportOpen}
-        onClose={closeExport}
-        evaluation={evaluation}
-        goal={goalPoints}
-      />
+      <ExportModal open={exportOpen} onClose={closeExport} evaluation={evaluation} goal={goalPoints} />
     </div>
   );
 };
@@ -329,7 +316,7 @@ export default function HomeClient({ heading, children }: HomeClientProps) {
   return (
     <ErrorBoundary>
       <MotionProvider>
-        <main className="min-h-screen">
+        <main id="top" className="min-h-screen">
           <Suspense fallback={<PageSkeleton heading={heading}>{children}</PageSkeleton>}>
             <PageContent heading={heading}>{children}</PageContent>
           </Suspense>

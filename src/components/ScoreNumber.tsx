@@ -28,7 +28,7 @@ export default function ScoreNumber({ value }: { value: number }) {
 
   return (
     <span className="relative inline-block" aria-hidden="true">
-      <span className="text-7xl leading-none font-medium tracking-[-0.05em] tabular-nums">{display}</span>
+      <span className="font-display text-7xl leading-none font-medium tracking-[-0.04em] tabular-nums">{display}</span>
       <AnimatePresence>
         {delta && (
           <m.span

@@ -5,9 +5,7 @@ import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Card, Chip, Disclosure, Meter, NumberField } from '@heroui/react';
 import { Check, ImageDown, Link2, RotateCcw } from 'lucide-react';
-import SectionHeading from './SectionHeading';
 import ScoreNumber from './ScoreNumber';
-import { RevealSection } from './motion';
 import type { Evaluation, PathwayResult } from '@/lib/points';
 import type { SharedCriteria } from '@/lib/types';
 import { suggestionsFor } from '@/lib/suggestions';
@@ -83,17 +81,15 @@ function ResultsBand({
   }, [evaluation, shared, goal]);
 
   return (
-    <RevealSection id="result" delay={0.08}>
-      <SectionHeading title={t('sections.result')} />
-
-      <div ref={bandRef} className="mt-6">
+    <section id="result" aria-label={t('sections.result')}>
+      <div ref={bandRef}>
         {/* With several assessments the card outgrows the viewport; scroll inside it */}
-        <Card className="gap-6 p-5 sm:p-6 wide:scrollbar wide:max-h-[calc(100dvh-11.5rem)] wide:overflow-y-auto">
+        <Card className="gap-6 rounded-[1.25rem] p-5 sm:p-6 wide:scrollbar wide:max-h-[calc(100dvh-7.5rem)] wide:overflow-y-auto">
           {/* Announce the settled score (not the rolling number) to screen readers */}
           <span className="sr-only" role="status" aria-live="polite">{t('srTotal', { n: total })}</span>
 
           <div>
-            <p className="m-0 text-sm text-muted">{t('totalCaps')}</p>
+            <p className="m-0 text-sm font-medium">{t('totalCaps')}</p>
             <div className="mt-3 flex items-baseline gap-2">
               <ScoreNumber value={total} />
               <span className="text-sm text-muted">{t('points')}</span>
@@ -163,9 +159,9 @@ function ResultsBand({
                     const pres = presentPath(p);
                     const tone = TONE_STYLE[pres.tone];
                     return (
-                      <div key={p.code} className={`rounded-2xl px-3 py-2.5 transition-colors duration-300 ${tone.tile}`}>
+                      <div key={p.code} className={`rounded-xl px-3 py-2.5 transition-colors duration-300 ${tone.tile}`}>
                         <div className="text-xs text-muted tabular-nums">{p.code}</div>
-                        <div className="mt-0.5 text-lg font-medium tabular-nums">{pres.totalText}</div>
+                        <div className="mt-0.5 font-display text-xl font-medium tabular-nums">{pres.totalText}</div>
                         <div className={`text-xs leading-tight ${tone.status}`}>{t(pres.statusKey)}</div>
                       </div>
                     );
@@ -213,24 +209,24 @@ function ResultsBand({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button onPress={onOpenExport}>
+          <div className="flex items-center gap-1.5">
+            <Button className="min-w-0 flex-1 px-3" onPress={onOpenExport}>
               <ImageDown aria-hidden="true" />
               {t('exportBtn')}
             </Button>
-            <Button variant="tertiary" onPress={onCopyLink}>
+            <Button variant="tertiary" className="px-3" onPress={onCopyLink}>
               {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
               {copied ? t('copied') : t('copyLink')}
             </Button>
             {total > 0 && (
-              <Button isIconOnly variant="ghost" className="ml-auto text-muted" aria-label={t('reset')} onPress={onReset}>
+              <Button isIconOnly variant="ghost" className="text-muted" aria-label={t('reset')} onPress={onReset}>
                 <RotateCcw aria-hidden="true" />
               </Button>
             )}
           </div>
         </Card>
       </div>
-    </RevealSection>
+    </section>
   );
 }
 
