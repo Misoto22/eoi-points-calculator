@@ -14,7 +14,9 @@ import { compareTests, defaultExtras } from '@/lib/comparison';
 import type { NewTestExtras, Range } from '@/lib/comparison';
 import { findOccupation } from '@/lib/points';
 import type { JobAssessment, PlanningDates, SharedCriteria } from '@/lib/types';
-import { partnerEnglishLevels, partnerQualifications } from '@/data/pointsCriteria2027';
+import { NEW_TEST_START, partnerEnglishLevels, partnerQualifications } from '@/data/pointsCriteria2027';
+
+const START_MONTH = NEW_TEST_START.slice(0, 7);
 
 const SOURCES = [
   { href: 'https://www.legislation.gov.au/F2026L01742', key: 'cmp.srcLaw' },
@@ -101,9 +103,16 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
   const lang = i18n.language?.startsWith('zh') ? 'zh' : 'en';
   const [stored, setExtras] = useLocalStorage<NewTestExtras>('eoi-cmp-extras', defaultExtras);
   const extras = useMemo(() => ({ ...defaultExtras, ...stored }), [stored]);
+  // The new test cannot apply before its start month, so that is the default
+  const [basis, setBasis] = useLocalStorage<'start' | 'today'>('eoi-cmp-basis', 'start');
+  const beforeStart = today < START_MONTH;
+  const newAt = beforeStart && basis === 'start' ? START_MONTH : today;
   const [jobId, setJobId] = useState<string | null>(null);
 
-  const comparisons = useMemo(() => compareTests({ shared, jobs, dates, extras, at: today }), [shared, jobs, dates, extras, today]);
+  const comparisons = useMemo(
+    () => compareTests({ shared, jobs, dates, extras, at: today, newAt }),
+    [shared, jobs, dates, extras, today, newAt],
+  );
 
   const index = Math.max(
     0,
@@ -149,19 +158,40 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
           </Card>
         ) : (
           <>
-            {jobs.length > 1 && (
-              <Card className={`${GLASS} p-5`}>
-                <SelectField
-                  label={t('cmp.assessment')}
-                  placeholder={t('placeholder')}
-                  value={jobs[index].id}
-                  onPick={setJobId}
-                  options={jobs.map((j, i) => {
-                    const occ = findOccupation(j.anzsco);
-                    const name = occ ? (lang === 'zh' ? occ.zh : occ.en) : t('noOccName');
-                    return { value: j.id, label: `${String.fromCharCode(65 + i)} · ${name}` };
-                  })}
-                />
+            {(jobs.length > 1 || beforeStart) && (
+              <Card className={`${GLASS} gap-3 p-5 sm:p-6`}>
+                <div className="grid gap-4 lg:grid-cols-2">
+                  {jobs.length > 1 && (
+                    <SelectField
+                      label={t('cmp.assessment')}
+                      placeholder={t('placeholder')}
+                      value={jobs[index].id}
+                      onPick={setJobId}
+                      options={jobs.map((j, i) => {
+                        const occ = findOccupation(j.anzsco);
+                        const name = occ ? (lang === 'zh' ? occ.zh : occ.en) : t('noOccName');
+                        return { value: j.id, label: `${String.fromCharCode(65 + i)} · ${name}` };
+                      })}
+                    />
+                  )}
+                  {beforeStart && (
+                    <SelectField
+                      label={t('cmp.basis')}
+                      placeholder={t('placeholder')}
+                      value={basis}
+                      onPick={(v) => {
+                        setBasis(v as 'start' | 'today');
+                        // The 24-month answer was given for the other date
+                        patch({ experience24: '' });
+                      }}
+                      options={[
+                        { value: 'start', label: t('cmp.basisStart') },
+                        { value: 'today', label: t('cmp.basisToday') },
+                      ]}
+                    />
+                  )}
+                </div>
+                {newAt !== today && <p className="m-0 text-xs leading-relaxed text-muted">{t('cmp.basisNote')}</p>}
               </Card>
             )}
 
@@ -255,7 +285,7 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
                       </div>
                       {needs.experience && (
                         <SelectField
-                          label={t('cmp.experience')}
+                          label={t(newAt === today ? 'cmp.experience' : 'cmp.experienceAtStart')}
                           placeholder={unanswered.label}
                           value={extras.experience24}
                           onPick={(v) => patch({ experience24: v as NewTestExtras['experience24'] })}

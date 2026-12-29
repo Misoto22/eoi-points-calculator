@@ -255,7 +255,7 @@
   "cmp": {
     "nav": "2027 test",
     "title": "Current vs new points test",
-    "intro": "The new points test applies to subclass 189, 190 and 491 visa applications made on or after 1 July 2027. Both scores below use the answers you already gave, with your age and work experience as of today.",
+    "intro": "The new points test applies to subclass 189, 190 and 491 visa applications made on or after 1 July 2027. Both scores below use the answers you already gave, with the current test scored as of today.",
     "empty": "Fill in your age, English and other criteria above to see both scores here.",
     "assessment": "Assessment to compare",
     "oldTest": "Current test, before nomination",
@@ -301,7 +301,12 @@
     "srcLaw": "Regulations F2026L01742",
     "srcHomeAffairs": "Home Affairs announcement",
     "shareLabel": "Share of maximum",
-    "rangeNote": "Depends on the open questions below"
+    "rangeNote": "Depends on the open questions below",
+    "basis": "Score the new test as of",
+    "basisStart": "1 July 2027 (when it starts)",
+    "basisToday": "Today",
+    "basisNote": "Assumes work with no end month continues until then. Age and work experience only move with the date if you entered your birth month and work start months.",
+    "experienceAtStart": "By 1 July 2027, will you have at least 24 months of related work in the previous 10 years, in Australia and overseas combined?"
   },
   "head": {
     "comparison": {

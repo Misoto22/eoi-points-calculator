@@ -72,7 +72,7 @@ function NavBar() {
       <div
         className={`relative mx-auto flex h-14 items-center justify-between gap-4 rounded-full pr-2.5 pl-5 ring-1 transition-[max-width,background-color,box-shadow] duration-500 ease-out ring-inset ${
           scrolled || menuOpen
-            ? 'max-w-[60rem] bg-default/80 ring-border backdrop-blur-lg'
+            ? 'max-w-[66rem] bg-default/80 ring-border backdrop-blur-lg'
             : 'max-w-[72rem] ring-transparent'
         }`}
       >
@@ -80,7 +80,7 @@ function NavBar() {
 
         <nav className="hidden items-center whitespace-nowrap lg:flex">
           {NAV_ITEMS.map((item) => (
-            <a key={item.href} href={item.href} className={`px-3 py-2 text-sm font-medium ${navLink}`}>{t(item.key)}</a>
+            <a key={item.href} href={item.href} className={`px-2 py-2 text-sm font-medium xl:px-3 ${navLink}`}>{t(item.key)}</a>
           ))}
         </nav>
 

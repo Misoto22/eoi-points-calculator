@@ -185,18 +185,20 @@ export interface ComparisonInput {
   jobs: JobAssessment[];
   dates: PlanningDates;
   extras: NewTestExtras;
-  /** YYYY-MM both tests are scored at */
+  /** YYYY-MM the current test is scored at */
   at: string;
+  /** YYYY-MM the new test is scored at; defaults to `at`. Only dated answers move with it. */
+  newAt?: string;
 }
 
 /** One comparison per skills assessment, index-aligned with `jobs` */
-export function compareTests({ shared, jobs, dates, extras, at }: ComparisonInput): JobComparison[] {
+export function compareTests({ shared, jobs, dates, extras, at, newAt = at }: ComparisonInput): JobComparison[] {
   const derived = applyDates(shared, jobs, dates, at);
   const evaluation = evaluate(derived.shared, derived.jobs);
   const s = derived.shared;
   const oldShared = evaluation.shared;
 
-  const age = agePointsRange(s.age, dates.birth, at);
+  const age = agePointsRange(s.age, dates.birth, newAt);
   const partner = partnerPointsRange(s.partnerStatus, extras);
   const education = Math.max(
     newEducationPoints[s.education] ?? 0,
@@ -205,8 +207,8 @@ export function compareTests({ shared, jobs, dates, extras, at }: ComparisonInpu
 
   return evaluation.jobs.map((je, i) => {
     // Raw job keeps the exact months; the derived one only has brackets
-    const experienced = hasExperience(jobs[i], at, extras.experience24);
-    const undecided = hasExperience(jobs[i], at, '') === null;
+    const experienced = hasExperience(jobs[i], newAt, extras.experience24);
+    const undecided = hasExperience(jobs[i], newAt, '') === null;
     const canScoreWork = !je.job.anzsco || skillLevel(je.job.anzsco) !== 3;
 
     const rows: FactorRow[] = [
