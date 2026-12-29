@@ -19,6 +19,7 @@
 - 🧭 **Multiple Skills Assessments**: Hold several nominated occupations side by side — shared criteria (age, English, education, partner, bonuses) apply to all, while work experience and Professional Year are entered per occupation
 - 🗺️ **Per-state Pathways**: 189 / 190 / 491 evaluated per assessment, including each state & territory's own 190/491 occupation list — the tool tags which states can nominate your occupation
 - 📅 **Score Timeline**: Enter real months (birth, work start, test/assessment dates) to project your score over the next 5 years — age-bracket drops, work milestones, and credential expiries (English test, skills assessment per authority, NAATI CCL) plotted on a step chart
+- ⚖️ **Current vs 2027 Points Test**: Score the same answers under the current test and the one starting 1 July 2027, with the change per factor and per visa. Unpublished values are shown as ranges (see [`docs/POINTS-TEST-2027.md`](docs/POINTS-TEST-2027.md))
 - 🖼️ **Share Card Export**: Generate a Cream or Charcoal PNG summary card of your result
 - 🌐 **Bilingual Support**: Full support for English and Simplified Chinese (简体中文)
 - 📱 **Responsive Design**: Optimized for all devices from mobile to desktop
@@ -27,7 +28,7 @@
 - 💾 **Persistent Storage**: Form data saved locally for convenience
 - 🔍 **SEO Optimized**: Complete Open Graph and Twitter Cards integration, with a dynamic per-score OG image for shared links
 
-All point values, pathway rules and per-state occupation lists live in `src/data/` (`pointsCriteria.ts`, `occupations.ts`, `stateLists.ts`) — nothing is hardcoded in the UI or the calculation engine.
+All point values, pathway rules and per-state occupation lists live in `src/data/` (`pointsCriteria.ts`, `pointsCriteria2027.ts`, `skillLevels.ts`, `occupations.ts`, `stateLists.ts`) — nothing is hardcoded in the UI or the calculation engine.
 
 ## 🛠️ Tech Stack
 

@@ -9,6 +9,7 @@ import JobCard from '@/components/JobCard';
 import type { JobUIState } from '@/components/JobCard';
 import ResultsBand from '@/components/ResultsBand';
 import ReferenceSection from '@/components/ReferenceSection';
+import ComparisonSection from '@/components/ComparisonSection';
 import TimelineSection from '@/components/TimelineSection';
 import ExportModal from '@/components/ExportModal';
 import FloatingChip from '@/components/FloatingChip';
@@ -362,6 +363,7 @@ const PageContent = () => {
         </div>
 
         <div className="min-w-0 wide:col-start-1 wide:row-start-2">
+          <ComparisonSection shared={shared} jobs={jobs} dates={dates} today={today} />
           <TimelineSection
             dates={dates}
             jobs={jobs}
