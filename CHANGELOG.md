@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Misoto22/eoi-points-calculator/compare/v0.3.0...v0.4.0) (2026-12-29)
+
+
+### Features
+
+* **seo:** add crawlable 2027 points test pages in both languages ([#63](https://github.com/Misoto22/eoi-points-calculator/issues/63)) ([d5770ab](https://github.com/Misoto22/eoi-points-calculator/commit/d5770ab42bfdfa8130a41e0fde3555a2bd6fa0d7))
+
 ## [0.3.0](https://github.com/Misoto22/eoi-points-calculator/compare/v0.2.0...v0.3.0) (2026-12-29)
 
 
