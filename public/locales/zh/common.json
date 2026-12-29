@@ -11,8 +11,8 @@
     "reference": "参考资料",
     "timeline": "分数推演"
   },
-  "sharedNote": "以下条件属于申请人本人，与提名职业无关，所有职业评估共用：年龄、英语、学历、伴侣状态，以及 STEM、澳洲学习、偏远地区学习、NAATI 加分。",
-  "jobsNote": "一位申请人可持有多个职业评估。工作经验与职业年须与提名职业相关，因此按职业分别填写，不可共用。",
+  "sharedNote": "与职业无关，所有职业评估共用。",
+  "jobsNote": "工作经验和职业年按职业分别填写。",
   "fields": {
     "age": "年龄",
     "english": "英语能力",
@@ -21,15 +21,11 @@
     "ausWork": "澳洲相关工作经验",
     "overseasWork": "海外相关工作经验"
   },
-  "groups": {
-    "edu": "教育与培训",
-    "lang": "语言"
-  },
   "boxes": {
-    "stem": "STEM / IT 研究型硕士或博士(澳洲院校,2 年)",
-    "ausStudy": "在澳完成 2 年全日制学习",
-    "regionalStudy": "在偏远地区学习 2 年",
-    "communityLanguage": "NAATI 社区语言认证（CCL / 口译 / 笔译）"
+    "stem": "STEM 研究型学位",
+    "ausStudy": "澳洲学习",
+    "regionalStudy": "偏远地区学习",
+    "communityLanguage": "NAATI 认证"
   },
   "options": {
     "age": {
@@ -83,7 +79,7 @@
   "chipOvs": "海外 {{v}} 年",
   "addJob": "添加职业评估",
   "noOccName": "未选择职业",
-  "pyLabel": "职业年（会计 / 工程 / IT，须与该职业相关）",
+  "pyLabel": "职业年",
   "occNo": "未找到匹配的职业",
   "occHint": "MLTSSL = 189/190/491 · STSOL = 190/491 · ROL = 仅 491",
   "occCount": "{{n}} / {{m}} 条",
@@ -99,7 +95,7 @@
   "statusBelowMin": "低于 65 分最低门槛，还差 {{n}} 分",
   "noBestPath": "请选择提名职业以计算签证路径",
   "bestPathPrefix": "最佳路径",
-  "sharedCaps": "共同条件明细 · SHARED",
+  "sharedCaps": "共同条件明细",
   "sharedSubtotal": "共同条件小计",
   "bd": {
     "age": "年龄",
@@ -126,20 +122,19 @@
   "pathNoState": "无州可担保",
   "pathNote": "189 仅限 MLTSSL 清单职业；190 需州担保（含 +5 分），适用 MLTSSL 与 STSOL；491 需州 / 亲属地区担保（含 +15 分），适用包括 ROL 在内的全部清单。各路径均须达到 65 分方可递交 EOI。注意：各州 / 领地对 190 与 491 另设自己的职业清单与附加要求，右侧标签显示可担保您所选职业的州；详见「04 参考资料 · 州担保清单差异」。",
   "statesTitle": "州担保清单差异（190 / 491）",
-  "statesIntro": "联邦清单（MLTSSL / STSOL / ROL）只是门槛：每个州 / 领地另设自己的职业清单、遴选方式与附加要求（居住、本地工作、更高英语或分数），并随年度名额随时调整。2025–26 全国州担保名额共 20,350 个。选择职业后，下方会标出可担保该职业的州及对应签证。",
-  "statesNote": "以上为 2025–26 年度概况，请以各州官方页面实时信息为准。",
+  "statesNote": "以上为 2025–26 年度概况，请以各州官网为准。",
   "visit": "官网",
   "states": {
     "NSW": {
-      "how": "190 与 491 分别设清单（不再分优先档）",
+      "how": "190 与 491 分设清单",
       "tip": "看重州内工作；ICT、医疗、工程、建筑优先"
     },
     "VIC": {
-      "how": "无固定清单 · ROI 遴选（Live in Melbourne）",
+      "how": "无固定清单，ROI 遴选",
       "tip": "优先医疗、教育、STEM；重视州内就业与学历"
     },
     "QLD": {
-      "how": "QSOL 清单 · 分在岸 / 离岸 / 毕业生通道",
+      "how": "QSOL 清单，分在岸 / 离岸 / 毕业生",
       "tip": "在岸通常需 6 个月以上州内相关工作"
     },
     "WA": {
@@ -155,15 +150,15 @@
       "tip": "通常需州内工作 6–9 个月；强调长期定居"
     },
     "ACT": {
-      "how": "ACT 提名迁移计划职业清单 + Canberra Matrix 打分",
-      "tip": "需堪培拉居住与工作记录；本地申请人占绝大多数"
+      "how": "提名职业清单 + Canberra Matrix",
+      "tip": "需堪培拉居住与工作记录；多为本地申请人"
     },
     "NT": {
-      "how": "离岸 MOL 清单 · 在岸看北领地关联",
-      "tip": "2025–26 约 1,650 个名额;在岸申请需北领地关联"
+      "how": "离岸看 MOL 清单，在岸看当地关联",
+      "tip": "2025–26 约 1,650 个名额；在岸申请需北领地关联"
     }
   },
-  "suggestionCaps": "如何获得更多分数 · SUGGESTIONS",
+  "suggestionCaps": "如何获得更多分数",
   "sug": {
     "ielts7": "提升英语至熟练水平（雅思 4 个 7）",
     "ielts8": "提升英语至精通水平（雅思 4 个 8）",
@@ -180,16 +175,12 @@
   "download": "下载图片",
   "close": "关闭",
   "generating": "正在生成…",
-  "cardCream": "米白",
-  "cardCharcoal": "炭黑",
   "cardPreviewAlt": "EOI 分享卡片预览",
   "roundsTitle": "近期邀请轮次（189）",
   "roundsDate": "日期",
-  "roundsVisa": "签证",
   "roundsMin": "技工底线分",
   "roundsInv": "邀请数",
-  "roundsNote": "189 现采用每年少数几次、约按季度的大批量邀请，并按职业需求排名。65 分仅是高需求技工职业的最低门槛；专业、STEM 与医疗类职业在同一轮次通常需要 85–115 分。",
-  "tlNote": "推演图由你在上方各字段旁填写的年月自动生成(出生、英语考试、工作起止、评估获得)——未来 5 年的年龄跨档、工龄里程碑与证件时效。工龄按移民局『过去 10 年窗口』计算;未填结束月视为工作持续至今。",
+  "tlNote": "根据上方填写的年月推算。工龄按过去 10 年计算，未填结束月视为持续至今。",
   "tlBirth": "出生年月",
   "tlTestShort": "考试年月",
   "tlCertShort": "认证年月",
@@ -204,7 +195,7 @@
   "tlOngoing": "至今…",
   "jobEndSep": "至",
   "tlEndBeforeStart": "结束月早于起始月",
-  "tlDerived": "已推导",
+  "tlDerived": "按日期",
   "tlExpiresOn": "{{authority}} · 有效期 {{years}} 年 · {{date}} 到期",
   "tlAuthorityNote": "{{authority}} · 评估有效期 {{years}} 年",
   "tlEnglishExpires": "{{date}} 到期（有效期 3 年）",
@@ -217,7 +208,7 @@
   "tlFutureBirth": "出生年月须早于今天",
   "tlUnder18": "未满 18 岁——年龄加分要求 18 岁以上",
   "tlOver45": "已满 45 岁——不再符合这些签证的申请条件",
-  "tlEmpty": "在上方任意字段旁填入年月(出生年月、工作起始月等)即可生成推演图。",
+  "tlEmpty": "在上方填写出生年月或工作起始月，即可生成推演图。",
   "tl": {
     "age25": "满 25 岁,年龄档上调",
     "age33": "满 33 岁,年龄档下调",
@@ -247,5 +238,114 @@
   "pwaIosHintPost": ",然后选择「添加到主屏幕」。",
   "pwaChromiumHint": "把计算器安装为应用——独立窗口运行,支持离线使用。",
   "pwaInstall": "安装应用",
-  "pwaLater": "暂不"
+  "pwaLater": "暂不",
+  "cardLight": "浅色",
+  "cardDark": "深色",
+  "heroStart": "开始算分",
+  "heroCompare": "新旧打分表对比",
+  "language": "语言",
+  "year": "年份",
+  "cmp": {
+    "nav": "新旧对比",
+    "title": "新旧打分表对比",
+    "intro": "新表适用于 2027 年 7 月 1 日及之后递交的 189、190、491 申请，现行表按今天计算。",
+    "empty": "先在上方填写年龄、英语等条件，这里会显示新旧两套分数。",
+    "assessment": "各职业新旧总分（189），点选查看明细",
+    "oldTest": "现行表（不含担保）",
+    "newTest": "新表（不含担保）",
+    "share": "占满分的 {{share}}",
+    "up": "按新表，你的分数变化为 {{delta}} 分。",
+    "down": "按新表，你的分数变化为 {{delta}} 分。",
+    "same": "按新表，你的分数不变。",
+    "unsure": "按新表，你的分数变化在 {{delta}} 分之间，取决于下面尚未确定的条件。",
+    "relative": "新表满分更高，分数上升不等于更容易获邀，请同时看占满分的比例。",
+    "refineTitle": "补充信息，结果更准确",
+    "needBirth": "填写出生年月，新表的年龄分档更细",
+    "needOccupation": "选择提名职业，工作经验分取决于技能等级",
+    "experience": "过去 10 年内，相关工作（澳洲和海外合计）是否满 24 个月？",
+    "partnerQualification": "伴侣的最高学历",
+    "partnerEnglish": "伴侣的英语水平",
+    "partnerNote": "仅当伴侣与你一同申请、获邀时未满 45 岁，且不是澳洲公民或永居时适用。新表不再要求伴侣做职业评估。",
+    "unanswered": "未填写",
+    "yes": "是",
+    "no": "否",
+    "pq": {
+      "none": "无学士或以上学历",
+      "bachelor": "学士 / 硕士",
+      "doctorate": "博士"
+    },
+    "pe": {
+      "lower": "低于熟练水平",
+      "proficient": "熟练（Proficient）",
+      "superior": "精通（Superior）"
+    },
+    "priority": "假设符合“优先技能”要求",
+    "factors": "逐项变化",
+    "factor": "项目",
+    "oldShort": "现行",
+    "newShort": "新表",
+    "change": "变化",
+    "work": "工作经验",
+    "removed": "新表取消",
+    "regionalNote": "仅 190 / 491 加 5 分",
+    "visas": "各签证总分（含担保）",
+    "visa": "签证",
+    "srcLaw": "条例 F2026L01742",
+    "srcHomeAffairs": "澳大利亚内政部公告",
+    "shareLabel": "占满分比例",
+    "rangeNote": "取决于下面尚未确定的条件",
+    "basis": "新表按哪一天计算",
+    "basisStart": "2027 年 7 月 1 日（新表生效日）",
+    "basisToday": "今天",
+    "basisNote": "未填结束月的工作按持续到那天计算。填写出生年月和工作起始月后，年龄和工龄才会随日期变化。",
+    "experienceAtStart": "到 2027 年 7 月 1 日，之前 10 年内的相关工作（澳洲和海外合计）是否满 24 个月？",
+    "priorityHint": "学历项改为 50 分。职业和条件尚未公布，仅供推演。",
+    "pendingTitle": "尚未公布的内容",
+    "pendingDate": "截至 2026 年 12 月 29 日",
+    "pendingGroups": "各州 / 领地分组，担保加 5 至 25 分",
+    "pendingPriority": "优先技能的职业和条件",
+    "pendingPass": "最低分数线是否调整",
+    "footnote": "担保加分因此以范围显示。技能等级按 ANZSCO 1.3 判断。"
+  },
+  "head": {
+    "comparison": {
+      "lead": "同样的条件，",
+      "tail": "两套打分表。"
+    },
+    "timeline": {
+      "lead": "未来五年，",
+      "tail": "分数怎么变。",
+      "desc": "看清生日、工龄达标和成绩过期会在哪个月影响你的分数。"
+    },
+    "reference": {
+      "lead": "看懂邀请轮次，",
+      "tail": "看懂各州差异。",
+      "desc": "近期 189 邀请轮次，以及各州挑选担保对象的方式。"
+    }
+  },
+  "menu": "菜单",
+  "themeLight": "浅色",
+  "themeDark": "深色",
+  "themeSystem": "跟随系统",
+  "footNav": "计算器",
+  "footLinks": "链接",
+  "bonusCaps": "加分项",
+  "boxHints": {
+    "stem": "澳洲院校硕士或博士，满 2 年",
+    "ausStudy": "全日制满 2 年",
+    "regionalStudy": "满 2 年",
+    "communityLanguage": "CCL、口译或笔译"
+  },
+  "pyHint": "会计、工程或 IT，须与该职业相关",
+  "roundsFacts": {
+    "cadence": "每年几次大批量邀请，按职业需求排名",
+    "floor": "65 分只是高需求技工职业的底线",
+    "typical": "专业、STEM 与医疗类通常需要 85–115 分"
+  },
+  "statesFacts": {
+    "lists": "联邦清单只是门槛，各州另设职业清单",
+    "extra": "可能要求居住、本地工作、更高英语或分数",
+    "places": "2025–26 全国共 20,350 个名额，随年度调整"
+  },
+  "statesPick": "选择职业后，这里会标出可担保该职业的州。以上为 2025–26 年度概况，请以各州官网为准。"
 }

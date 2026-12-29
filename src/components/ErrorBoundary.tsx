@@ -2,6 +2,7 @@
 
 import { Component } from 'react';
 import type { ReactNode, ErrorInfo } from 'react';
+import { Button } from '@heroui/react';
 
 interface Props {
   children: ReactNode;
@@ -28,26 +29,17 @@ export default class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="max-w-md mx-auto mt-20 text-center px-6">
-          <div
-            className="text-4xl mb-4"
-            style={{ fontFamily: 'var(--font-serif)', color: 'var(--ink)' }}
-          >
-            Oops
-          </div>
-          <p className="text-sm mb-6" style={{ color: 'var(--muted)' }}>
-            Something went wrong. Please refresh the page.
-          </p>
-          <button
-            onClick={() => {
+        <div className="mx-auto mt-32 max-w-md px-6 text-center">
+          <h1 className="m-0 text-3xl font-medium tracking-[-0.03em]">Something went wrong</h1>
+          <p className="mt-3 mb-6 text-sm text-muted">Refresh the page to continue. Your entries are saved in this browser.</p>
+          <Button
+            onPress={() => {
               this.setState({ hasError: false });
               window.location.reload();
             }}
-            className="cursor-pointer text-xs tracking-[0.18em] font-medium px-[22px] py-[13px] hover:opacity-85"
-            style={{ background: 'var(--ink)', color: 'var(--bg)', border: 'none', transition: 'opacity 0.2s ease' }}
           >
             Refresh
-          </button>
+          </Button>
         </div>
       );
     }

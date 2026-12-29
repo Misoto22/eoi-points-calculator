@@ -6,10 +6,10 @@
 
 *A comprehensive tool for calculating Expression of Interest points for Australian immigration, featuring real-time calculations, bilingual support, and modern responsive design.*
 
-[![Next.js](https://img.shields.io/badge/Next.js-15.0.0-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.0.0-blue?style=for-the-badge&logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.3.3-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1.11-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-blue?style=for-the-badge&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
 
 </div>
 
@@ -19,7 +19,8 @@
 - 🧭 **Multiple Skills Assessments**: Hold several nominated occupations side by side — shared criteria (age, English, education, partner, bonuses) apply to all, while work experience and Professional Year are entered per occupation
 - 🗺️ **Per-state Pathways**: 189 / 190 / 491 evaluated per assessment, including each state & territory's own 190/491 occupation list — the tool tags which states can nominate your occupation
 - 📅 **Score Timeline**: Enter real months (birth, work start, test/assessment dates) to project your score over the next 5 years — age-bracket drops, work milestones, and credential expiries (English test, skills assessment per authority, NAATI CCL) plotted on a step chart
-- 🖼️ **Share Card Export**: Generate a Cream or Charcoal PNG summary card of your result
+- ⚖️ **Current vs 2027 Points Test**: Score the same answers under the current test and the one starting 1 July 2027, with the change per factor and per visa. Unpublished values are shown as ranges (see [`docs/POINTS-TEST-2027.md`](docs/POINTS-TEST-2027.md))
+- 🖼️ **Share Card Export**: Generate a light or dark PNG summary card of your result
 - 🌐 **Bilingual Support**: Full support for English and Simplified Chinese (简体中文)
 - 📱 **Responsive Design**: Optimized for all devices from mobile to desktop
 - 🎨 **Dark/Light Mode**: System preference detection with manual override
@@ -27,7 +28,7 @@
 - 💾 **Persistent Storage**: Form data saved locally for convenience
 - 🔍 **SEO Optimized**: Complete Open Graph and Twitter Cards integration, with a dynamic per-score OG image for shared links
 
-All point values, pathway rules and per-state occupation lists live in `src/data/` (`pointsCriteria.ts`, `occupations.ts`, `stateLists.ts`) — nothing is hardcoded in the UI or the calculation engine.
+All point values, pathway rules and per-state occupation lists live in `src/data/` (`pointsCriteria.ts`, `pointsCriteria2027.ts`, `skillLevels.ts`, `occupations.ts`, `stateLists.ts`) — nothing is hardcoded in the UI or the calculation engine.
 
 ## 🛠️ Tech Stack
 
@@ -36,10 +37,11 @@ All point values, pathway rules and per-state occupation lists live in `src/data
 | Category       | Technologies                             |
 |----------------|------------------------------------------|
 | **Framework**  | Next.js 16 (App Router)                |
-| **Language**   | TypeScript 5.9 (Strict Mode)           |
-| **UI Library** | React 19                               |
+| **Language**   | TypeScript 6 (Strict Mode)             |
+| **UI Library** | React 19, HeroUI 3, Lucide icons       |
+| **Motion**     | Motion (`motion/react`), CSS           |
 | **Styling**    | Tailwind CSS 4 (CSS-first config)      |
-| **Type**       | Noto Serif SC + system sans            |
+| **Type**       | Host Grotesk + Inter + system Chinese  |
 | **Export**     | Canvas share-card renderer             |
 | **i18n**       | i18next + react-i18next                |
 | **Testing**    | Vitest                                 |
@@ -47,11 +49,17 @@ All point values, pathway rules and per-state occupation lists live in `src/data
 
 </div>
 
+### Styling notes
+
+- `src/styles/globals.css` holds the theme: HeroUI's default tokens plus the few values this app overrides.
+- `src/styles/heroui.css` imports the stylesheet of each HeroUI component in use. Add a line there when you use a new one, or it renders unstyled.
+- TypeScript stays on 6.x and ESLint on 9.x until `eslint-config-next` and its plugins support newer majors.
+
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- Node.js 18.x or later
+- Node.js 22.12 or later (Vitest 5 requires it; the app itself runs on 20.9+)
 - npm
 
 ### Installation
@@ -88,4 +96,4 @@ Deployment runs **through the GitHub Actions pipeline** (`.github/workflows/ci.y
 deployments. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for the one-time secret setup
 (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`).
 
-- Production: [https://eoi-points-calculator.vercel.app](https://eoi-points-calculator.vercel.app)
+- Production: [https://eoi-calculator.misoto22.com](https://eoi-calculator.misoto22.com) (Chinese: [/zh](https://eoi-calculator.misoto22.com/zh))

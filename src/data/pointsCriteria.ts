@@ -55,10 +55,7 @@ export const sharedBonusCriteria = {
 export type SharedBonusField = keyof typeof sharedBonusCriteria;
 
 /** Display grouping of the shared bonuses (section 01) */
-export const bonusGroups: { id: string; items: SharedBonusField[] }[] = [
-  { id: 'edu', items: ['stem', 'ausStudy', 'regionalStudy'] },
-  { id: 'lang', items: ['communityLanguage'] },
-];
+export const bonusFields: SharedBonusField[] = ['stem', 'ausStudy', 'regionalStudy', 'communityLanguage'];
 
 /** Criteria tied to a nominated occupation, entered per skills assessment */
 export const jobSelectCriteria = {

@@ -1,114 +1,58 @@
 @import 'tailwindcss';
-
-@variant dark (.dark &);
+@import './heroui.css';
 
 @theme {
-  --font-serif: var(--font-noto-serif), 'Songti SC', 'Noto Serif SC', serif;
-  --font-sans: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: var(--font-inter), 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-display: var(--font-host-grotesk), var(--font-inter), 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
   /* Two-column desktop layout kicks in here (inputs left, sticky results right) */
-  --breakpoint-wide: 75rem;
+  --breakpoint-wide: 68rem;
 }
 
 /*
- * Design tokens — the single place color codes live.
- * `--band-*` is the inverted results panel palette.
+ * Theme. HeroUI's default tokens (@heroui/styles/themes/default) are the base;
+ * only the values that differ are set here. Status and accent colors are
+ * darkened in light mode so they clear WCAG AA (4.5:1) as small text.
  */
 :root {
-  --bg: #f2efe6;
-  --surface: #faf8f0;
-  --hover: #ece8da;
-  --ink: #2b2a24;
-  --ink-soft: #4a473d;
-  /* ≥4.5:1 on both --bg and --surface (WCAG AA for the small text this tier carries) */
-  --muted: #6f6a54;
-  --hair: #dcd7c6;
-  --hair-soft: #e6e1d1;
-  --danger: #a5502f;
-  --band-bg: #2b2a24;
-  --band-ink: #f0ede1;
-  --band-muted: #a19b89;
-  --band-soft: #ccc6b4;
-  --band-hair: #4a473c;
-  --band-hair-soft: #3e3b31;
-  --band-danger: #d89a7e;
-  --band-border: transparent;
-  --shadow: 0 24px 60px rgba(43, 42, 36, 0.14);
+  --radius: 0.625rem;
+  --accent: oklch(0.57 0.205 257);
+  --focus: var(--accent);
 
-  /* Export modal chrome — always sits on a dark overlay, independent of theme */
-  --overlay-bg: rgba(26, 24, 18, 0.62);
-  --overlay-ink: #f0ede1;
-  --overlay-soft: #cfc9b5;
-  --overlay-muted: #b9b29e;
-  --overlay-dim: #8f8977;
-  --overlay-hair: rgba(240, 237, 225, 0.32);
-  --overlay-hair-soft: rgba(240, 237, 225, 0.18);
-  --overlay-surface: rgba(240, 237, 225, 0.06);
-  --overlay-contrast: #2b2a24;
-  --overlay-shadow: 0 44px 110px rgba(5, 4, 2, 0.55);
+  /* Aliases used by the timeline chart */
+  --ink: var(--foreground);
+  --ink-soft: color-mix(in oklab, var(--foreground) 80%, var(--background));
+  --hair: var(--border);
+  --hair-soft: var(--separator);
 }
 
-/* Dark palette — mirrored verbatim in the prefers-color-scheme block below;
-   edit BOTH lists together */
+:root,
+.light {
+  --danger: oklch(0.55 0.21 25.7);
+}
+
 .dark {
-  --bg: #1e1c17;
-  --surface: #26241d;
-  --hover: #2d2b22;
-  --ink: #eae6d8;
-  --ink-soft: #cfc9b8;
-  --muted: #98927f;
-  --hair: #39362c;
-  --hair-soft: #2f2d24;
-  --danger: #d89a7e;
-  --band-bg: #efecdf;
-  --band-ink: #2b2a24;
-  --band-muted: #6f6a58;
-  --band-soft: #575347;
-  --band-hair: #d5cfbc;
-  --band-hair-soft: #e2dcca;
-  --band-danger: #a5502f;
-  --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-}
-
-/* System-preference copy of .dark above — edit BOTH lists together */
-@media (prefers-color-scheme: dark) {
-  :root:not(.light) {
-    --bg: #1e1c17;
-    --surface: #26241d;
-    --hover: #2d2b22;
-    --ink: #eae6d8;
-    --ink-soft: #cfc9b8;
-    --muted: #98927f;
-    --hair: #39362c;
-    --hair-soft: #2f2d24;
-    --danger: #d89a7e;
-    --band-bg: #efecdf;
-    --band-ink: #2b2a24;
-    --band-muted: #6f6a58;
-    --band-soft: #575347;
-    --band-hair: #d5cfbc;
-    --band-hair-soft: #e2dcca;
-    --band-danger: #a5502f;
-    --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-  }
-}
-
-* {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --accent: oklch(0.6 0.19 256);
+  --danger: oklch(0.68 0.19 24.6);
+  /* Re-resolve the aliases against the dark tokens */
+  --ink: var(--foreground);
+  --ink-soft: color-mix(in oklab, var(--foreground) 80%, var(--background));
+  --hair: var(--border);
+  --hair-soft: var(--separator);
 }
 
 html {
-  background: var(--bg);
+  background: var(--background);
 }
 
 body {
   margin: 0;
-  padding: 0;
   font-family: var(--font-sans);
-  color: var(--ink);
-  background: var(--bg);
+  color: var(--foreground);
+  background: var(--background);
   min-height: 100vh;
-  transition: background 0.4s ease, color 0.4s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Standalone (installed PWA) on iOS renders scrolled document content
@@ -131,64 +75,154 @@ html.standalone body {
   -webkit-overflow-scrolling: touch;
 }
 
-::selection {
-  background: var(--ink);
-  color: var(--bg);
+/* In-page nav targets stop below the floating bar */
+section[id],
+#calculator {
+  scroll-margin-top: 7rem;
 }
 
-/* Full-strength --muted clears 4.5:1 on both --bg and --surface; an opacity
-   multiplier here would silently push placeholders below WCAG AA */
-input::placeholder {
-  color: var(--muted);
-  opacity: 1;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
-/* Replace the browser's blue focus halo with a theme-aware ring; keep it keyboard-only */
-.theme-toggle:focus {
-  outline: none;
+/* Two-tone display headlines: strong first half, faded second half */
+.headline {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  word-spacing: -0.06em;
+  word-break: keep-all;
 }
 
-.theme-toggle:focus-visible {
-  outline: 1px solid var(--muted);
-  outline-offset: 3px;
+.headline-tail {
+  color: color-mix(in oklab, var(--foreground) 42%, var(--background));
 }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
+.dark .headline-tail {
+  color: color-mix(in oklab, var(--foreground) 56%, var(--background));
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+/* Full-bleed color panels that the product UI floats on */
+.stage {
+  background: var(--stage-color) var(--stage-image) center / cover no-repeat;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--hair);
-  border-radius: 3px;
+.stage-blue {
+  --stage-color: #6d9cf8;
+  --stage-image: url('/textures/stage-light.webp');
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
+.stage-lavender {
+  --stage-color: #e6dafa;
+  --stage-image: url('/textures/compare-light.webp');
 }
 
-@keyframes eoiFadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
+.dark .stage-blue {
+  --stage-color: #1b3489;
+  --stage-image: url('/textures/stage-dark.webp');
 }
 
-@keyframes eoiFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.dark .stage-lavender {
+  --stage-color: #3d2c85;
+  --stage-image: url('/textures/compare-dark.webp');
 }
 
-@keyframes eoiDropIn {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: none; }
+/*
+ * Entrances. <Reveal> sets data-reveal; without it (server HTML, no JavaScript,
+ * already on screen) everything is simply visible. Only transform and opacity
+ * move, so the compositor runs these without repainting.
+ */
+[data-reveal='wait'] .reveal-item {
+  opacity: 0;
 }
 
-@keyframes eoiModalIn {
-  from { opacity: 0; transform: translateY(22px) scale(0.985); }
-  to { opacity: 1; transform: none; }
+[data-reveal='wait'] .reveal-line > * {
+  transform: translateY(110%);
+}
+
+[data-reveal='in'] .reveal-item {
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 55ms) backwards;
+}
+
+[data-reveal='in'] .reveal-line > * {
+  animation: line-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 90ms) backwards;
+}
+
+/* Clips a headline line while it slides up; the padding leaves room for descenders */
+.reveal-line {
+  display: block;
+  overflow: clip;
+  padding-block: 0.08em 0.2em;
+  margin-block: -0.08em -0.2em;
+}
+
+.reveal-line > * {
+  display: block;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); }
+}
+
+@keyframes line-up {
+  from { transform: translateY(110%); }
+}
+
+.swap {
+  display: inline-block;
+  animation: swap-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.list-enter {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 60ms) backwards;
+}
+
+@keyframes swap-in {
+  from { opacity: 0; transform: translateY(0.35em); }
+}
+
+/*
+ * Browser extensions inject plain rules such as `button:disabled { background: gray }`.
+ * Those beat every layered component style, so the disabled fills are repeated
+ * here outside the layers.
+ */
+.button:disabled {
+  background-color: var(--button-bg);
+}
+
+.select--secondary .select__trigger:disabled {
+  background-color: var(--select-trigger-bg);
+}
+
+.number-field__increment-button:disabled,
+.number-field__decrement-button:disabled {
+  background-color: transparent;
+}
+
+/* FAQ answers slide open where the browser can animate to a content height */
+@supports (interpolate-size: allow-keywords) {
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), content-visibility 0.35s allow-discrete;
+  }
+
+  .faq[open]::details-content {
+    height: auto;
+  }
+}
+
+/* Theme switch: the new theme opens as a circle from the pressed button */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -196,6 +230,7 @@ input::placeholder {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

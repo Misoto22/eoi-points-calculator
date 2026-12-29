@@ -1,9 +1,14 @@
 'use client';
 
-import { memo, useId, useMemo, useState } from 'react';
+import { memo, useMemo } from 'react';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import SectionHeading from './SectionHeading';
+import { Button, Card, Chip, Disclosure, Meter, NumberField } from '@heroui/react';
+import { ChartNoAxesColumn, Check, Flag, ImageDown, Link2, Minus, RotateCcw, Route, Target, X } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { FACTOR_ICONS } from './icons';
+import ScoreNumber from './ScoreNumber';
+import { Roll, Swap, order } from './motion';
 import type { Evaluation, PathwayResult } from '@/lib/points';
 import type { SharedCriteria } from '@/lib/types';
 import { suggestionsFor } from '@/lib/suggestions';
@@ -13,9 +18,7 @@ interface ResultsBandProps {
   evaluation: Evaluation;
   shared: SharedCriteria;
   goal: number;
-  displayTotal: number;
-  onGoalDec: () => void;
-  onGoalInc: () => void;
+  onGoalChange: (goal: number) => void;
   onOpenExport: () => void;
   onCopyLink: () => void;
   copied: boolean;
@@ -24,73 +27,47 @@ interface ResultsBandProps {
 }
 
 const SHARED_ROW_ORDER = [
-  'age', 'english', 'education', 'stem', 'ausStudy', 'regionalStudy', 'communityLanguage', 'partnerStatus',
+  'age',
+  'english',
+  'education',
+  'stem',
+  'ausStudy',
+  'regionalStudy',
+  'communityLanguage',
+  'partnerStatus',
 ] as const;
 
-interface PathPresentation {
-  statusKey: string;
-  totalText: string;
-  totalColor: string;
-  statusColor: string;
-  dotBg: string;
-  dotBorder: string;
+type PathTone = 'ok' | 'low' | 'muted';
+
+function presentPath(p: PathwayResult): { statusKey: string; totalText: string; tone: PathTone } {
+  if (!p.hasOccupation) return { statusKey: 'pathNoOcc', totalText: String(p.total), tone: 'muted' };
+  if (!p.listOk) return { statusKey: 'pathListNo', totalText: '—', tone: 'muted' };
+  if (p.code !== '189' && p.states.length === 0) return { statusKey: 'pathNoState', totalText: String(p.total), tone: 'muted' };
+  if (p.total < MIN_POINTS) return { statusKey: 'pathLow', totalText: String(p.total), tone: 'low' };
+  return { statusKey: 'pathOk', totalText: String(p.total), tone: 'ok' };
 }
 
-function presentPath(p: PathwayResult): PathPresentation {
-  const mutedRow = {
-    statusColor: 'var(--band-muted)',
-    dotBg: 'transparent',
-    dotBorder: 'var(--band-muted)',
-    totalColor: 'var(--band-muted)',
-  };
-  if (!p.hasOccupation) {
-    return { statusKey: 'pathNoOcc', totalText: String(p.total), ...mutedRow };
-  }
-  if (!p.listOk) {
-    return { statusKey: 'pathListNo', totalText: '—', ...mutedRow };
-  }
-  if (p.code !== '189' && p.states.length === 0) {
-    return { statusKey: 'pathNoState', totalText: String(p.total), ...mutedRow };
-  }
-  if (p.total < MIN_POINTS) {
-    return {
-      statusKey: 'pathLow',
-      totalText: String(p.total),
-      statusColor: 'var(--band-danger)',
-      dotBg: 'transparent',
-      dotBorder: 'var(--band-danger)',
-      totalColor: 'var(--band-soft)',
-    };
-  }
-  return {
-    statusKey: 'pathOk',
-    totalText: String(p.total),
-    statusColor: 'var(--band-ink)',
-    dotBg: 'var(--band-ink)',
-    dotBorder: 'var(--band-ink)',
-    totalColor: 'var(--band-ink)',
-  };
-}
+const TONE_STYLE: Record<PathTone, { tile: string; status: string; icon: LucideIcon }> = {
+  ok: { tile: 'bg-success-soft', status: 'text-success-soft-foreground', icon: Check },
+  low: { tile: 'bg-fill', status: 'text-danger', icon: X },
+  muted: { tile: 'bg-fill text-muted', status: 'text-muted', icon: Minus },
+};
 
 /**
- * Compact results band — the single results view on every breakpoint:
+ * Results card — the single results view on every breakpoint:
  * inline on narrow screens, the sticky right panel on wide ones.
  */
-function ResultsBand({
-  evaluation, shared, goal, displayTotal,
-  onGoalDec, onGoalInc, onOpenExport, onCopyLink, copied, onReset, bandRef,
-}: ResultsBandProps) {
+function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onCopyLink, copied, onReset, bandRef }: ResultsBandProps) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language?.startsWith('zh') ? 'zh' : 'en';
-  const [showBreakdown, setShowBreakdown] = useState(false);
-  const breakdownId = useId();
 
-  // Headline reflects the bare score (裸分); per-pathway rows below show the
+  // Headline reflects the bare score (裸分); per-pathway tiles below show the
   // nomination-inclusive totals (+5 / +15) and eligibility.
   const total = evaluation.bareScore;
+  const goalReached = total >= goal && total > 0;
 
   let statusLine: string;
-  if (total >= goal && total > 0) statusLine = t('statusOk');
+  if (goalReached) statusLine = t('statusOk');
   else if (total < MIN_POINTS) statusLine = t('statusBelowMin', { n: MIN_POINTS - total });
   else statusLine = t('statusMin', { n: goal - total });
 
@@ -98,220 +75,198 @@ function ResultsBand({
   if (evaluation.best) {
     const occ = evaluation.best.job.occupation;
     const occName = occ ? (lang === 'zh' ? occ.zh : occ.en) : '';
-    bestPathLine = `${t('bestPathPrefix')} — ${occName} · ${evaluation.best.code}`;
+    bestPathLine = `${t('bestPathPrefix')}: ${occName} · ${evaluation.best.code}`;
   }
 
-  const sharedRows = SHARED_ROW_ORDER
-    .filter((k) => evaluation.shared[k] > 0)
-    .map((k) => ({ key: k, label: t(`bd.${k}`), value: evaluation.shared[k] }));
+  const sharedRows = SHARED_ROW_ORDER.filter((k) => evaluation.shared[k] > 0).map((k) => ({
+    key: k,
+    label: t(`bd.${k}`),
+    value: evaluation.shared[k],
+  }));
 
-  const suggestions = useMemo(() => suggestionsFor(evaluation, shared, goal), [evaluation, shared, goal]);
-  const progressScale = Math.min(displayTotal / goal, 1);
+  const suggestions = useMemo(() => {
+    const all = suggestionsFor(evaluation, shared, goal);
+    // The MLTSSL structural hint unlocks 189 — never crowd it out
+    return [...all.filter((s) => s.key === 'mltssl'), ...all.filter((s) => s.key !== 'mltssl')].slice(0, 3);
+  }, [evaluation, shared, goal]);
 
   return (
-    <section className="mt-[72px] wide:mt-[76px]" style={{ animation: 'eoiFadeUp 0.7s ease 0.24s backwards' }}>
-      <SectionHeading num="03" title={t('sections.result')} side="RESULT" />
+    <section id="result" aria-label={t('sections.result')}>
+      <div ref={bandRef}>
+        {/* With several assessments the card outgrows the viewport; scroll inside it */}
+        <Card className="gap-6 rounded-[1.25rem] p-5 sm:p-6 wide:scrollbar wide:max-h-[calc(100dvh-7.5rem)] wide:overflow-y-auto">
+          {/* Announce the settled score (not the rolling number) to screen readers */}
+          <span className="sr-only" role="status" aria-live="polite">
+            {t('srTotal', { n: total })}
+          </span>
 
-      <div
-        ref={bandRef}
-        className="mt-[30px]"
-        style={{
-          background: 'var(--band-bg)',
-          color: 'var(--band-ink)',
-          border: '1px solid var(--band-border)',
-          padding: '24px 24px 20px',
-          transition: 'background 0.4s ease, color 0.4s ease',
-        }}
-      >
-        {/* Announce the settled score (not the animated displayTotal) to screen readers */}
-        <span className="sr-only" role="status" aria-live="polite">
-          {t('srTotal', { n: total })}
-        </span>
-        <div className="flex justify-between items-end gap-5 flex-wrap">
-          <div className="flex flex-col gap-2.5 min-w-0">
-            <span className="text-[0.71875rem] tracking-[0.22em] font-medium" style={{ color: 'var(--band-muted)' }}>
+          <div>
+            <p className="m-0 flex items-center gap-2 text-sm font-medium">
+              <ChartNoAxesColumn aria-hidden="true" className="size-4 text-accent" strokeWidth={2.4} />
               {t('totalCaps')}
-            </span>
-            <span className="text-[0.84375rem]" style={{ fontFamily: 'var(--font-serif)', color: 'var(--band-ink)' }}>
+            </p>
+            <div className="mt-3 flex items-baseline gap-2">
+              <ScoreNumber value={total} />
+              <span className="text-sm text-muted">{t('points')}</span>
+            </div>
+            <Chip className="mt-4" variant="soft" color={goalReached ? 'success' : total >= MIN_POINTS ? 'accent' : 'default'}>
+              <Swap id={statusLine}>{statusLine}</Swap>
+            </Chip>
+            <p className="mt-3 mb-0 flex items-start gap-2 text-sm leading-normal text-muted">
+              <Route aria-hidden="true" className="mt-[0.1875rem] size-4 flex-none" strokeWidth={2.2} />
               {bestPathLine}
-            </span>
-            <span className="text-[0.8125rem]" style={{ color: 'var(--band-soft)' }}>{statusLine}</span>
+            </p>
           </div>
-          <div className="flex items-baseline gap-3">
-            <span
-              className="font-light tabular-nums"
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: '3.875rem',
-                lineHeight: 0.95,
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {displayTotal}
-            </span>
-            <span className="text-[0.8125rem]" style={{ color: 'var(--band-muted)' }}>{t('points')}</span>
-          </div>
-        </div>
 
-        <div className="mt-[26px] h-0.5 relative" style={{ background: 'var(--band-hair)' }}>
-          <div
-            className="absolute inset-0"
-            style={{
-              background: 'var(--band-ink)',
-              transform: `scaleX(${progressScale})`,
-              transformOrigin: 'left',
-              transition: 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)',
-            }}
-          />
-        </div>
-
-        <div className="flex justify-between items-center gap-3.5 flex-wrap mt-3.5 text-[0.78125rem]" style={{ color: 'var(--band-muted)' }}>
-          <span>{t('minimum')} {MIN_POINTS}</span>
-          <div className="flex items-center gap-2.5" role="group" aria-label={t('goal')}>
-            <span>{t('goal')}</span>
-            <div className="flex items-stretch" style={{ border: '1px solid var(--band-hair)' }}>
-              <button
-                type="button"
-                onClick={onGoalDec}
-                aria-label={t('goalDec')}
-                className="w-11 h-11 cursor-pointer text-sm leading-none p-0 hover:bg-[var(--band-hair-soft)]"
-                style={{ background: 'none', border: 'none', color: 'var(--band-soft)' }}
-              >
-                −
-              </button>
-              <span
-                aria-live="polite"
-                className="flex items-center px-2.5 tabular-nums text-[0.8125rem]"
-                style={{ color: 'var(--band-ink)', borderLeft: '1px solid var(--band-hair)', borderRight: '1px solid var(--band-hair)' }}
-              >
-                {goal}
+          <div>
+            <div className="relative">
+              <Meter aria-label={t('totalCaps')} value={Math.min(total, goal)} maxValue={goal} color={goalReached ? 'success' : 'accent'}>
+                <Meter.Track className="rounded-full">
+                  <Meter.Fill className="rounded-full duration-700" />
+                </Meter.Track>
+              </Meter>
+              {/* Lodgement threshold marker on the way to the goal */}
+              {goal > MIN_POINTS && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 h-4 w-0.5 rounded-full bg-foreground"
+                  style={{ left: `${(MIN_POINTS / goal) * 100}%` }}
+                />
+              )}
+            </div>
+            <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+              <span className="flex items-center gap-1.5 text-muted">
+                <Flag aria-hidden="true" className="size-3.5" strokeWidth={2.2} />
+                {t('minimum')} {MIN_POINTS}
               </span>
-              <button
-                type="button"
-                onClick={onGoalInc}
-                aria-label={t('goalInc')}
-                className="w-11 h-11 cursor-pointer text-sm leading-none p-0 hover:bg-[var(--band-hair-soft)]"
-                style={{ background: 'none', border: 'none', color: 'var(--band-soft)' }}
-              >
-                +
-              </button>
+              <div className="flex items-center gap-2">
+                <span aria-hidden="true" className="flex items-center gap-1.5 text-muted">
+                  <Target className="size-3.5" strokeWidth={2.2} />
+                  {t('goal')}
+                </span>
+                <NumberField
+                  aria-label={t('goal')}
+                  variant="secondary"
+                  value={goal}
+                  minValue={GOAL_RANGE.min}
+                  maxValue={GOAL_RANGE.max}
+                  step={GOAL_RANGE.step}
+                  onChange={(v) => {
+                    if (!Number.isNaN(v)) onGoalChange(v);
+                  }}
+                >
+                  <NumberField.Group>
+                    <NumberField.DecrementButton aria-label={t('goalDec')} />
+                    <NumberField.Input className="w-12 text-center tabular-nums" />
+                    <NumberField.IncrementButton aria-label={t('goalInc')} />
+                  </NumberField.Group>
+                </NumberField>
+              </div>
             </div>
           </div>
-        </div>
 
-        {sharedRows.length > 0 && (
-          <div className="mt-5" style={{ borderTop: '1px solid var(--band-hair)' }}>
-            <button
-              type="button"
-              onClick={() => setShowBreakdown((v) => !v)}
-              aria-expanded={showBreakdown}
-              aria-controls={showBreakdown ? breakdownId : undefined}
-              className="w-full flex justify-between items-center cursor-pointer pt-3 pb-1 text-[0.6875rem] tracking-[0.22em] font-medium"
-              style={{ background: 'none', border: 'none', color: 'var(--band-muted)' }}
-            >
-              {t('sharedCaps')}
-              <span aria-hidden="true" className="text-[0.875rem] font-light leading-none" style={{ transition: 'transform 0.3s ease', transform: showBreakdown ? 'rotate(45deg)' : 'none' }}>+</span>
-            </button>
-            {showBreakdown && (
-              <div id={breakdownId}>
-                {sharedRows.map((r) => (
-                  <div
-                    key={r.key}
-                    className="flex justify-between items-baseline gap-4 py-[7px] text-[0.78125rem]"
-                    style={{ borderTop: '1px solid var(--band-hair-soft)' }}
-                  >
-                    <span style={{ color: 'var(--band-soft)' }}>{r.label}</span>
-                    <span className="text-[0.84375rem] tabular-nums" style={{ fontFamily: 'var(--font-serif)' }}>{r.value}</span>
-                  </div>
-                ))}
-                <div className="flex justify-between items-baseline gap-4 py-[7px] text-[0.78125rem]" style={{ borderTop: '1px solid var(--band-hair-soft)' }}>
-                  <span style={{ color: 'var(--band-muted)' }}>{t('sharedSubtotal')}</span>
-                  <span className="text-[0.84375rem] font-medium tabular-nums" style={{ fontFamily: 'var(--font-serif)' }}>{evaluation.sharedTotal}</span>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        <div className="mt-4" style={{ borderTop: '1px solid var(--band-hair)' }}>
-          {evaluation.jobs.map((je) => (
-            <div key={je.job.id} className="pt-3 pb-2.5" style={{ borderBottom: '1px solid var(--band-hair-soft)' }}>
-              <div className="flex justify-between items-baseline gap-3">
-                <span className="min-w-0 flex items-baseline gap-2.5">
-                  <span className="text-[0.9375rem] flex-none" style={{ fontFamily: 'var(--font-serif)' }}>
-                    {String.fromCharCode(65 + je.index)}
-                  </span>
-                  <span className="text-[0.78125rem] overflow-hidden text-ellipsis whitespace-nowrap" style={{ color: 'var(--band-ink)' }}>
+          <div className="grid gap-5">
+            {evaluation.jobs.map((je) => (
+              <div key={je.job.id}>
+                <div className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="min-w-0 truncate">
+                    <span className="mr-2 text-muted">{String.fromCharCode(65 + je.index)}</span>
                     {je.occupation ? (lang === 'zh' ? je.occupation.zh : je.occupation.en) : t('noOccName')}
                   </span>
-                </span>
-                <span className="flex-none text-[0.875rem] tabular-nums" style={{ fontFamily: 'var(--font-serif)' }}>{je.base}</span>
-              </div>
-              <div className="flex gap-4 mt-1.5 flex-wrap">
-                {je.pathways.map((p) => {
-                  const pres = presentPath(p);
-                  return (
-                    <span key={p.code} className="flex items-center gap-1.5 text-[0.71875rem] tabular-nums" style={{ color: pres.statusColor }}>
-                      <span className="w-[6px] h-[6px] rounded-full flex-none" style={{ border: `1px solid ${pres.dotBorder}`, background: pres.dotBg }} />
-                      {p.code}&nbsp;{pres.totalText}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {suggestions.length > 0 && (
-          <div className="mt-3.5">
-            {/* The MLTSSL structural hint unlocks 189 — never crowd it out */}
-            {[...suggestions.filter((s) => s.key === 'mltssl'), ...suggestions.filter((s) => s.key !== 'mltssl')].slice(0, 3).map((s) => (
-              <div key={s.key} className="flex gap-3 items-baseline pt-2 text-[0.75rem] leading-[1.5]">
-                <span className="flex-none text-[0.78125rem] tabular-nums" style={{ fontFamily: 'var(--font-serif)' }}>+{s.points}</span>
-                <span style={{ color: 'var(--band-soft)' }}>{t(`sug.${s.key}`)}</span>
+                  <span className="flex-none font-medium tabular-nums">{je.base}</span>
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {je.pathways.map((p) => {
+                    const pres = presentPath(p);
+                    const tone = TONE_STYLE[pres.tone];
+                    const StatusIcon = tone.icon;
+                    return (
+                      <div key={p.code} className={`rounded-xl px-3 py-2.5 transition-colors duration-300 ${tone.tile}`}>
+                        <div className="text-xs text-muted tabular-nums">{p.code}</div>
+                        <div className="mt-0.5 font-display text-xl font-medium tabular-nums">
+                          {pres.totalText === '—' ? '—' : <Roll value={p.total} />}
+                        </div>
+                        <div className={`mt-0.5 text-xs leading-tight ${tone.status}`}>
+                          <Swap id={pres.statusKey} className="!flex items-start gap-1">
+                            <StatusIcon aria-hidden="true" className="mt-px size-3 flex-none" strokeWidth={3} />
+                            {t(pres.statusKey)}
+                          </Swap>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             ))}
           </div>
-        )}
 
-        <div className="flex flex-wrap items-center gap-2.5 mt-6">
-          <button
-            type="button"
-            onClick={onOpenExport}
-            className="cursor-pointer text-xs tracking-[0.18em] font-medium px-[22px] py-[13px] hover:opacity-85"
-            style={{ background: 'var(--band-ink)', color: 'var(--band-bg)', border: 'none', transition: 'opacity 0.2s ease' }}
-          >
-            {t('exportBtn')}
-          </button>
-          <button
-            type="button"
-            onClick={onCopyLink}
-            className="cursor-pointer text-xs tracking-[0.14em] px-5 py-3 hover:border-[var(--band-muted)] hover:text-[var(--band-ink)]"
-            style={{
-              background: 'none',
-              color: 'var(--band-soft)',
-              border: '1px solid var(--band-hair)',
-              transition: 'border-color 0.2s ease, color 0.2s ease',
-            }}
-          >
-            {copied ? t('copied') : t('copyLink')}
-          </button>
-          {total > 0 && (
-            <button
-              type="button"
-              onClick={onReset}
-              className="cursor-pointer text-xs tracking-[0.14em] px-2.5 py-3 underline underline-offset-4 hover:text-[var(--band-ink)]"
-              style={{ background: 'none', color: 'var(--band-muted)', border: 'none', textDecorationColor: 'var(--band-hair)' }}
-            >
-              {t('reset')}
-            </button>
+          {sharedRows.length > 0 && (
+            <Disclosure>
+              <Disclosure.Heading className="m-0">
+                <Disclosure.Trigger className="flex w-full items-center rounded-lg text-left text-sm font-medium">
+                  {t('sharedCaps')}
+                  <span className="ml-auto mr-2 font-medium tabular-nums">{evaluation.sharedTotal}</span>
+                  <Disclosure.Indicator className="ms-0 text-muted" />
+                </Disclosure.Trigger>
+              </Disclosure.Heading>
+              <Disclosure.Content>
+                <Disclosure.Body className="-mx-2 pt-1 -mb-2">
+                  <dl className="m-0 grid gap-2 text-sm">
+                    {sharedRows.map((r) => {
+                      const Icon = FACTOR_ICONS[r.key];
+                      return (
+                        <div key={r.key} className="flex items-center justify-between gap-4">
+                          <dt className="flex items-center gap-2 text-muted">
+                            <Icon aria-hidden="true" className="size-4" strokeWidth={2.2} />
+                            {r.label}
+                          </dt>
+                          <dd className="m-0 tabular-nums">{r.value}</dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </Disclosure.Body>
+              </Disclosure.Content>
+            </Disclosure>
           )}
-        </div>
+
+          {suggestions.length > 0 && (
+            <div>
+              <h3 className="m-0 text-sm font-medium">{t('suggestionCaps')}</h3>
+              <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
+                {suggestions.map((s, i) => (
+                  <li key={s.key} style={order(i)} className="list-enter flex items-start gap-2.5 text-sm leading-normal text-muted">
+                    <Chip size="sm" variant="soft" color="accent" className="mt-px min-w-9 justify-center tabular-nums">
+                      +{s.points}
+                    </Chip>
+                    {t(`sug.${s.key}`)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="flex items-center gap-1.5">
+            <Button className="min-w-0 flex-1 px-3" onPress={onOpenExport}>
+              <ImageDown aria-hidden="true" />
+              {t('exportBtn')}
+            </Button>
+            <Button variant="tertiary" className="px-3" onPress={onCopyLink}>
+              <Swap id={String(copied)} className="!grid">
+                {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
+              </Swap>
+              {copied ? t('copied') : t('copyLink')}
+            </Button>
+            {total > 0 && (
+              <Button isIconOnly variant="ghost" className="text-muted" aria-label={t('reset')} onPress={onReset}>
+                <RotateCcw aria-hidden="true" />
+              </Button>
+            )}
+          </div>
+        </Card>
       </div>
     </section>
   );
 }
 
 export default memo(ResultsBand);
-
-export { GOAL_RANGE };

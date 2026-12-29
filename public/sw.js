@@ -47,12 +47,14 @@ self.addEventListener('fetch', (event) => {
   // serve the cached shell instead of a blank wait.
   if (request.mode === 'navigate') {
     const NAV_TIMEOUT_MS = 3000;
+    // The two language pages have different HTML, so each keeps its own shell
+    const shellKey = new URL(request.url).pathname === '/zh' ? '/zh' : '/';
     event.respondWith(
       (async () => {
         const network = fetch(request).then((response) => {
           if (response.ok) {
             const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/', clone));
+            caches.open(CACHE_NAME).then((cache) => cache.put(shellKey, clone));
           }
           return response;
         });
@@ -63,7 +65,7 @@ self.addEventListener('fetch', (event) => {
           ]);
         } catch {
           // Cold cache: nothing to fall back to — let the network attempt settle
-          return (await caches.match('/')) || network;
+          return (await caches.match(shellKey)) || (await caches.match('/')) || network;
         }
       })()
     );

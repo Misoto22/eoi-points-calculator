@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
       'Calculate Expression of Interest points for Australian skilled migration (189 / 190 / 491) and project your score over time.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#F2EFE6',
-    theme_color: '#F2EFE6',
+    background_color: '#F5F5F5',
+    theme_color: '#F5F5F5',
     icons: [
       { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
       { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },

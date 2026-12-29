@@ -37,19 +37,18 @@ const SHARED_ROW_ORDER = [
   'age', 'english', 'education', 'stem', 'ausStudy', 'regionalStudy', 'communityLanguage', 'partnerStatus',
 ] as const;
 
-const SERIF = '"Noto Serif SC", "Songti SC", serif';
-const SANS = '"Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+const SANS = 'Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 
-/** Wait for the serif weights the card uses; resolves quickly if already loaded */
+/** Wait for the Inter weights the card uses; resolves quickly if already loaded */
 export async function ensureCardFonts(): Promise<void> {
   await Promise.race([
     Promise.all([
-      document.fonts.load(`300 240px ${SERIF}`, '85分'),
-      document.fonts.load(`400 30px ${SERIF}`, '总分明细'),
-      document.fonts.load(`500 32px ${SERIF}`, '30总'),
+      document.fonts.load(`500 224px ${SANS}`, '85'),
+      document.fonts.load(`400 30px ${SANS}`, 'Base'),
+      document.fonts.load(`500 32px ${SANS}`, '30'),
     ]),
     new Promise((res) => setTimeout(res, 1800)),
-  ]).catch(() => { /* fall back to system serif */ });
+  ]).catch(() => { /* fall back to system sans */ });
 }
 
 /**
@@ -70,11 +69,6 @@ export function drawCard({ evaluation, goal, lang, theme, labels, dateLabel, sca
   const ctx = cv.getContext('2d')!;
   ctx.scale(scale, scale);
 
-  const setLS = (v: string) => {
-    try {
-      (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = v;
-    } catch { /* not supported everywhere */ }
-  };
   const line = (y: number, col: string, h = 1) => {
     ctx.fillStyle = col;
     ctx.fillRect(P, y, IW, h);
@@ -91,29 +85,24 @@ export function drawCard({ evaluation, goal, lang, theme, labels, dateLabel, sca
   ctx.textBaseline = 'alphabetic';
 
   // Masthead
-  setLS('7px');
   ctx.font = `500 25px ${SANS}`;
   ctx.fillStyle = C.muted;
-  ctx.fillText('EOI POINTS', P, 128);
-  setLS('2px');
+  ctx.fillText('EOI Points', P, 128);
   ctx.font = `400 24px ${SANS}`;
   ctx.textAlign = 'right';
   ctx.fillText(dateLabel, W - P, 128);
   ctx.textAlign = 'left';
-  setLS('0px');
   line(160, C.ink, 2);
 
-  ctx.font = `400 32px ${SERIF}`;
+  ctx.font = `400 32px ${SANS}`;
   ctx.fillStyle = C.soft;
   ctx.fillText(fit(labels.title, IW), P, 232);
 
   // Total
-  setLS('5px');
   ctx.font = `500 22px ${SANS}`;
   ctx.fillStyle = C.muted;
   ctx.fillText(labels.totalCaps, P, 312);
-  setLS('0px');
-  ctx.font = `300 224px ${SERIF}`;
+  ctx.font = `500 224px ${SANS}`;
   ctx.fillStyle = C.ink;
   const numStr = String(total);
   ctx.fillText(numStr, P - 8, 528);
@@ -128,7 +117,7 @@ export function drawCard({ evaluation, goal, lang, theme, labels, dateLabel, sca
   ctx.textAlign = 'left';
 
   // Best pathway line
-  ctx.font = `400 28px ${SERIF}`;
+  ctx.font = `400 28px ${SANS}`;
   ctx.fillStyle = C.soft;
   let bestLine = labels.noBestPath;
   if (ev.best) {
@@ -150,11 +139,9 @@ export function drawCard({ evaluation, goal, lang, theme, labels, dateLabel, sca
   line(688, C.hair, 1);
 
   // Shared breakdown
-  setLS('5px');
   ctx.font = `500 22px ${SANS}`;
   ctx.fillStyle = C.muted;
   ctx.fillText(labels.cardShared, P, 742);
-  setLS('0px');
 
   const shRows = SHARED_ROW_ORDER
     .filter((k) => ev.shared[k] > 0)
@@ -180,7 +167,7 @@ export function drawCard({ evaluation, goal, lang, theme, labels, dateLabel, sca
       ctx.font = `400 24px ${SANS}`;
       ctx.fillStyle = C.soft;
       ctx.fillText(fit(r.label, colW - 70), colX, yb);
-      ctx.font = `500 27px ${SERIF}`;
+      ctx.font = `500 27px ${SANS}`;
       ctx.fillStyle = C.ink;
       ctx.textAlign = 'right';
       ctx.fillText(String(r.value), colX + colW, yb);
@@ -195,7 +182,7 @@ export function drawCard({ evaluation, goal, lang, theme, labels, dateLabel, sca
     ctx.font = `400 24px ${SANS}`;
     ctx.fillStyle = C.muted;
     ctx.fillText(labels.sharedSubtotal, P, y + 44);
-    ctx.font = `500 30px ${SERIF}`;
+    ctx.font = `500 30px ${SANS}`;
     ctx.fillStyle = C.ink;
     ctx.textAlign = 'right';
     ctx.fillText(String(ev.sharedTotal), W - P, y + 44);
@@ -206,11 +193,9 @@ export function drawCard({ evaluation, goal, lang, theme, labels, dateLabel, sca
   // Pathways — fixed slots per visa so rows never overlap
   const jobsWithData = ev.jobs.filter((je) => je.occupation || je.base > ev.sharedTotal);
   if (jobsWithData.length) {
-    setLS('5px');
     ctx.font = `500 22px ${SANS}`;
     ctx.fillStyle = C.muted;
     ctx.fillText(labels.cardPathways, P, y + 46);
-    setLS('0px');
     let jy = y + 64;
     const avail = 1300 - jy;
     const jh = Math.min(82, Math.max(56, avail / jobsWithData.length));
@@ -232,7 +217,7 @@ export function drawCard({ evaluation, goal, lang, theme, labels, dateLabel, sca
         const x = W - P - slotW * (pathCount - 1 - k);
         const totStr = !je.occupation || p.listOk ? String(p.total) : '—';
         ctx.textAlign = 'right';
-        ctx.font = `500 28px ${SERIF}`;
+        ctx.font = `500 28px ${SANS}`;
         ctx.fillStyle = p.eligible ? C.ink : C.muted;
         ctx.fillText(totStr, x, jy + 25);
         const tw = ctx.measureText(totStr).width;
@@ -257,11 +242,9 @@ export function drawCard({ evaluation, goal, lang, theme, labels, dateLabel, sca
   ctx.font = `400 20px ${SANS}`;
   ctx.fillStyle = C.muted;
   ctx.fillText(labels.cardFoot, P, 1362);
-  setLS('3px');
   ctx.font = `400 18px ${SANS}`;
   ctx.textAlign = 'right';
-  ctx.fillText('EOI POINTS CALCULATOR', W - P, 1362);
+  ctx.fillText('EOI Points Calculator', W - P, 1362);
   ctx.textAlign = 'left';
-  setLS('0px');
   return cv;
 }
