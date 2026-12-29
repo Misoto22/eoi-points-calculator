@@ -3,7 +3,7 @@ import '../styles/globals.css';
 import { Host_Grotesk, Inter } from 'next/font/google';
 import { ThemeProvider } from '../components/ThemeProvider';
 import SwRegister from '../components/SwRegister';
-import { SITE_NAME, SITE_URL } from '../lib/seo';
+import { AUTHOR, SITE_NAME, SITE_URL } from '../lib/seo';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -90,8 +90,9 @@ export default function RootLayout({
               '@context': 'https://schema.org',
               '@type': 'WebApplication',
               name: SITE_NAME,
-              description: 'Calculate your Expression of Interest points for Australian skilled migration visas (189, 190, 491)',
+              description: 'Calculate your Expression of Interest points for Australian skilled migration visas (189, 190, 491) under the current points test and the one that applies from 1 July 2027',
               url: SITE_URL,
+              author: { '@type': 'Person', ...AUTHOR },
               applicationCategory: 'UtilitiesApplication',
               operatingSystem: 'Any',
               offers: {

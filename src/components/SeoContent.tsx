@@ -2,20 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChartSpline, ChevronDown, CircleHelp, Files, ListChecks, Route } from 'lucide-react';
+import { CalendarClock, ChartSpline, ChevronDown, CircleHelp, Files, ListChecks, Route } from 'lucide-react';
 import { IconTile } from './Fact';
 import { Reveal, order } from './motion';
-import { LANG_PATHS } from '@/lib/seo';
+import { GUIDE_PATHS, LANG_PATHS } from '@/lib/seo';
 import type { SiteLang } from '@/lib/seo';
 
 interface Entry {
   q: string;
   a: string;
+  /** Leads to the page on the 2027 points test */
+  more?: string;
 }
 
 // Server-rendered explainer text, so the page says what it does before any
 // JavaScript runs. Point values are deliberately absent: they live in src/data
-// and would silently go stale here.
+// and would silently go stale here. PointsTestGuide renders them from there.
 const CONTENT: Record<
   SiteLang,
   { heading: [string, string]; entries: Entry[]; other: { lang: SiteLang; hrefLang: string; label: string } }
@@ -38,6 +40,11 @@ const CONTENT: Record<
       {
         q: 'Can I compare more than one occupation?',
         a: 'Yes. Add a skills assessment for each occupation. Your personal details are shared between them, while work experience and the Professional Year are entered separately, so you can see which occupation gives you the stronger pathway.',
+      },
+      {
+        q: 'What changes on 1 July 2027?',
+        a: 'A new points test applies to 189, 190 and 491 applications made on or after 1 July 2027. English, qualifications and younger age bands are worth more, work experience becomes a single 24-month requirement, and the Professional Year no longer earns points.',
+        more: 'Compare the current and new points tests',
       },
       {
         q: 'How will my score change over time?',
@@ -66,6 +73,11 @@ const CONTENT: Record<
         a: '可以。为每个职业添加一个职业评估即可。个人条件由所有职业共用，工作经验和职业年则分别填写，方便您看出哪个职业的移民路径更有优势。',
       },
       {
+        q: '2027 年 7 月 1 日起有什么变化？',
+        a: '当天及之后递交的 189、190 和 491 申请适用新打分表。英语、学历和较低年龄段的分值提高，工作经验简化为“满 24 个月”一项要求，职业年不再加分。',
+        more: '查看新旧打分表完整对比',
+      },
+      {
         q: '我的分数以后会怎么变化？',
         a: '填写出生年月、工作开始月份等日期后，分数推演会展示未来五年的变化，包括年龄段变动、工作年限达标，以及英语成绩或职业评估过期。',
       },
@@ -75,7 +87,7 @@ const CONTENT: Record<
 };
 
 /** One per entry, in the same order in both languages */
-const ICONS = [CircleHelp, Route, ListChecks, Files, ChartSpline];
+const ICONS = [CircleHelp, Route, ListChecks, Files, CalendarClock, ChartSpline];
 
 export default function SeoContent({ lang: serverLang }: { lang: SiteLang }) {
   // The server renders the URL's language; once mounted, follow the visitor's
@@ -113,7 +125,7 @@ export default function SeoContent({ lang: serverLang }: { lang: SiteLang }) {
       </Reveal>
       {/* Native <details>: the answers are in the HTML, and open without JavaScript */}
       <Reveal className="grid gap-2 lg:row-span-2">
-        {entries.map(({ q, a }, i) => (
+        {entries.map(({ q, a, more }, i) => (
           <details
             key={q}
             name="faq"
@@ -129,7 +141,17 @@ export default function SeoContent({ lang: serverLang }: { lang: SiteLang }) {
                 className="size-4 flex-none text-muted transition-transform duration-300 ease-out group-open:rotate-180"
               />
             </summary>
-            <p className="m-0 pr-5 pb-5 pl-[3.75rem] text-sm leading-relaxed text-pretty text-muted sm:pl-16">{a}</p>
+            <p className="m-0 pr-5 pb-5 pl-[3.75rem] text-sm leading-relaxed text-pretty text-muted sm:pl-16">
+              {a}
+              {more && (
+                <>
+                  {' '}
+                  <a href={GUIDE_PATHS[lang]} className="text-foreground underline decoration-border underline-offset-4">
+                    {more}
+                  </a>
+                </>
+              )}
+            </p>
           </details>
         ))}
       </Reveal>

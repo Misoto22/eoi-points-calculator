@@ -27,7 +27,12 @@ describe('buildPageMetadata', () => {
   });
 });
 
-it('lists both language pages in the sitemap referenced by robots.txt', () => {
-  expect(sitemap().map((e) => e.url)).toEqual([`${SITE_URL}/`, `${SITE_URL}/zh`]);
+it('lists every page in both languages in the sitemap referenced by robots.txt', () => {
+  expect(sitemap().map((e) => e.url)).toEqual([
+    `${SITE_URL}/`,
+    `${SITE_URL}/zh`,
+    `${SITE_URL}/points-test-2027`,
+    `${SITE_URL}/zh/points-test-2027`,
+  ]);
   expect(robots().sitemap).toBe(`${SITE_URL}/sitemap.xml`);
 });

@@ -6,6 +6,10 @@
 // Not published as of 2026-12-29: State/Territory groups, the priority-skills
 // requirement, and any change to the pass mark. Do not hardcode guesses for these.
 
+export const LEGISLATION_URL = 'https://www.legislation.gov.au/F2026L01742';
+export const HOME_AFFAIRS_URL =
+  'https://www.homeaffairs.gov.au/News-subsite/Pages/2026-Dec/new-skilled-visa-points-test-what-you-need-to-know.aspx';
+
 export const NEW_TEST_START = '2027-07-01';
 
 /** 6D11–6D17: inclusive age in whole years at invitation; no item covers 44 */
