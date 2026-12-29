@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Misoto22/eoi-points-calculator/compare/v0.2.0...v0.3.0) (2026-12-29)
+
+
+### Features
+
+* **ui:** redesign with HeroUI 3 and upgrade the stack ([#65](https://github.com/Misoto22/eoi-points-calculator/issues/65)) ([f653cc1](https://github.com/Misoto22/eoi-points-calculator/commit/f653cc1487b6b2a2262a03785d0c6e0065b5724b))
+
 ## [0.2.0](https://github.com/Misoto22/eoi-points-calculator/compare/v0.1.0...v0.2.0) (2026-11-17)
 
 
