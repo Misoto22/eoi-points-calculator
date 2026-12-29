@@ -250,7 +250,7 @@
     "title": "Current vs new points test",
     "intro": "The new test applies to 189, 190 and 491 applications made on or after 1 July 2027. The current test is scored as of today.",
     "empty": "Fill in your age, English and other criteria above to see both scores here.",
-    "assessment": "Assessment to compare",
+    "assessment": "Old and new 189 totals; select one for details",
     "oldTest": "Current, before nomination",
     "newTest": "New, before nomination",
     "share": "{{share}} of the maximum",

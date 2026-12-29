@@ -223,40 +223,60 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
           <>
             {/* Everything that sets up the comparison sits in one place */}
             <Card className={`${GLASS} gap-4 p-5 sm:p-6`}>
-              {(jobs.length > 1 || beforeStart) && (
-                <div className={`grid gap-4 ${jobs.length > 1 && beforeStart ? 'lg:grid-cols-2' : ''}`}>
-                  {jobs.length > 1 && (
-                    <SelectField
-                      label={t('cmp.assessment')}
-                      icon={IdCard}
-                      placeholder={t('placeholder')}
-                      value={jobs[index].id}
-                      onPick={setJobId}
-                      options={jobs.map((j, i) => {
-                        const occ = findOccupation(j.anzsco);
-                        const name = occ ? (lang === 'zh' ? occ.zh : occ.en) : t('noOccName');
-                        return { value: j.id, label: `${String.fromCharCode(65 + i)} · ${name}` };
-                      })}
-                    />
-                  )}
-                  {beforeStart && (
-                    <SelectField
-                      label={t('cmp.basis')}
-                      icon={CalendarClock}
-                      placeholder={t('placeholder')}
-                      value={basis}
-                      onPick={(v) => {
-                        setBasis(v as 'start' | 'today');
-                        // The 24-month answer was given for the other date
-                        patch({ experience24: '' });
-                      }}
-                      options={[
-                        { value: 'start', label: t('cmp.basisStart') },
-                        { value: 'today', label: t('cmp.basisToday') },
-                      ]}
-                    />
-                  )}
+              {jobs.length > 1 && (
+                <div role="group" aria-labelledby="cmp-jobs">
+                  <p id="cmp-jobs" className="m-0 flex items-center gap-2 text-sm font-medium">
+                    <IdCard aria-hidden="true" className="size-4 flex-none text-muted" strokeWidth={2.2} />
+                    {t('cmp.assessment')}
+                  </p>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
+                    {comparisons.map(({ pathways: p }, i) => {
+                      const occ = findOccupation(jobs[i].anzsco);
+                      const total = p.find((x) => x.code === '189')!;
+                      return (
+                        <button
+                          key={jobs[i].id}
+                          type="button"
+                          aria-pressed={i === index}
+                          onClick={() => setJobId(jobs[i].id)}
+                          className={`cursor-pointer rounded-2xl border-0 px-4 py-3 text-left text-foreground outline-none transition-[background-color,transform] duration-200 focus-visible:ring-2 focus-visible:ring-focus active:scale-[0.99] ${i === index ? 'bg-accent-soft' : 'bg-fill hover:bg-fill-hover'}`}
+                        >
+                          <span className="flex items-baseline gap-2 text-sm">
+                            <span className={i === index ? 'text-accent-soft-foreground' : 'text-muted'}>
+                              {String.fromCharCode(65 + i)}
+                            </span>
+                            <span className="min-w-0 truncate">{occ ? (lang === 'zh' ? occ.zh : occ.en) : t('noOccName')}</span>
+                          </span>
+                          <span className="mt-1 flex items-baseline gap-1.5 whitespace-nowrap tabular-nums">
+                            <span className="text-sm text-muted">{total.old}</span>
+                            <span className="text-sm text-muted">→</span>
+                            <span className="font-display text-xl leading-tight font-medium tracking-[-0.02em]">
+                              {fmtRange(total.next)}
+                            </span>
+                            <span className={`ml-auto text-xs ${deltaTone(total.next, total.old)}`}>{fmtDelta(total.next, total.old)}</span>
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
+              )}
+              {beforeStart && (
+                <SelectField
+                  label={t('cmp.basis')}
+                  icon={CalendarClock}
+                  placeholder={t('placeholder')}
+                  value={basis}
+                  onPick={(v) => {
+                    setBasis(v as 'start' | 'today');
+                    // The 24-month answer was given for the other date
+                    patch({ experience24: '' });
+                  }}
+                  options={[
+                    { value: 'start', label: t('cmp.basisStart') },
+                    { value: 'today', label: t('cmp.basisToday') },
+                  ]}
+                />
               )}
               <CheckRow
                 label={t('cmp.priority')}
