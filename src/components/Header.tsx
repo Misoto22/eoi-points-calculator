@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@heroui/react';
+import { Button } from '@misoto22/folio';
 import { Menu, Moon, Sun, X, Calculator, Scale } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
@@ -128,17 +128,17 @@ function Preferences() {
         size="sm"
         className="min-w-9 rounded-full px-2.5 text-muted"
         aria-label={`${t('language')}: ${isZh ? 'English' : '中文'}`}
-        onPress={() => i18n.changeLanguage(isZh ? 'en' : 'zh')}
+        onClick={() => i18n.changeLanguage(isZh ? 'en' : 'zh')}
       >
         <Swap id={isZh ? 'zh' : 'en'}>{isZh ? 'EN' : '中文'}</Swap>
       </Button>
       <Button
-        isIconOnly
+        iconOnly
         size="sm"
         variant="ghost"
         className="rounded-full text-muted"
         aria-label={t('themeHint')}
-        onPress={(e) => switchTheme(e.target)}
+        onClick={(e) => switchTheme(e.currentTarget)}
       >
         <m.span
           key={isDark ? 'dark' : 'light'}
@@ -205,13 +205,13 @@ function NavBar() {
           <Preferences />
         </div>
         <Button
-          isIconOnly
+          iconOnly
           size="sm"
           variant="ghost"
           className="rounded-full md:hidden"
           aria-label={t('menu')}
           aria-expanded={menuOpen}
-          onPress={() => setMenuOpen((o) => !o)}
+          onClick={() => setMenuOpen((o) => !o)}
         >
           <Swap id={String(menuOpen)} className="!grid">
             {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}

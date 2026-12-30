@@ -3,8 +3,8 @@
 import { memo, useMemo } from 'react';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Chip, Disclosure, Meter, NumberField } from '@heroui/react';
-import { ChartNoAxesColumn, Check, Flag, ImageDown, Link2, Minus, RotateCcw, Route, Target, X } from 'lucide-react';
+import { Badge, Button, Card, Collapsible, CollapsibleContent, CollapsibleTrigger, Meter, NumberField } from '@misoto22/folio';
+import { ChartNoAxesColumn, Check, ChevronDown, Flag, ImageDown, Link2, Minus, RotateCcw, Route, Target, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { FACTOR_ICONS } from './icons';
 import ScoreNumber from './ScoreNumber';
@@ -94,7 +94,7 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
     <section id="result" aria-label={t('sections.result')}>
       <div ref={bandRef}>
         {/* With several assessments the card outgrows the viewport; scroll inside it */}
-        <Card className="gap-6 rounded-[1.25rem] p-5 sm:p-6 wide:scrollbar wide:max-h-[calc(100dvh-7.5rem)] wide:overflow-y-auto">
+        <Card className="flex flex-col gap-6 rounded-[1.25rem] p-5 sm:p-6 wide:scrollbar wide:max-h-[calc(100dvh-7.5rem)] wide:overflow-y-auto">
           {/* Announce the settled score (not the rolling number) to screen readers */}
           <span className="sr-only" role="status" aria-live="polite">
             {t('srTotal', { n: total })}
@@ -109,9 +109,9 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
               <ScoreNumber value={total} />
               <span className="text-sm text-muted">{t('points')}</span>
             </div>
-            <Chip className="mt-4" variant="soft" color={goalReached ? 'success' : total >= MIN_POINTS ? 'accent' : 'default'}>
+            <Badge className="mt-4" tone={goalReached ? 'success' : total >= MIN_POINTS ? 'accent' : 'neutral'}>
               <Swap id={statusLine}>{statusLine}</Swap>
-            </Chip>
+            </Badge>
             <p className="mt-3 mb-0 flex items-start gap-2 text-sm leading-normal text-muted">
               <Route aria-hidden="true" className="mt-[0.1875rem] size-4 flex-none" strokeWidth={2.2} />
               {bestPathLine}
@@ -120,11 +120,13 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
 
           <div>
             <div className="relative">
-              <Meter aria-label={t('totalCaps')} value={Math.min(total, goal)} maxValue={goal} color={goalReached ? 'success' : 'accent'}>
-                <Meter.Track className="rounded-full">
-                  <Meter.Fill className="rounded-full duration-700" />
-                </Meter.Track>
-              </Meter>
+              <Meter
+                hideLabel
+                label={t('totalCaps')}
+                value={Math.min(total, goal)}
+                max={goal}
+                thresholds={[{ from: goal, tone: 'success' }]}
+              />
               {/* Lodgement threshold marker on the way to the goal */}
               {goal > MIN_POINTS && (
                 <span
@@ -146,21 +148,20 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
                 </span>
                 <NumberField
                   aria-label={t('goal')}
-                  variant="secondary"
+                  variant="quiet"
+                  steppers="split"
+                  className="w-32 text-center"
                   value={goal}
-                  minValue={GOAL_RANGE.min}
-                  maxValue={GOAL_RANGE.max}
+                  min={GOAL_RANGE.min}
+                  max={GOAL_RANGE.max}
                   step={GOAL_RANGE.step}
-                  onChange={(v) => {
-                    if (!Number.isNaN(v)) onGoalChange(v);
+                  decrementLabel={t('goalDec')}
+                  incrementLabel={t('goalInc')}
+                  onValueChange={(v) => {
+                    // Half-typed numbers arrive too: wait for one the goal can take
+                    if (v >= GOAL_RANGE.min && v <= GOAL_RANGE.max) onGoalChange(v);
                   }}
-                >
-                  <NumberField.Group>
-                    <NumberField.DecrementButton aria-label={t('goalDec')} />
-                    <NumberField.Input className="w-12 text-center tabular-nums" />
-                    <NumberField.IncrementButton aria-label={t('goalInc')} />
-                  </NumberField.Group>
-                </NumberField>
+                />
               </div>
             </div>
           </div>
@@ -201,16 +202,16 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
           </div>
 
           {sharedRows.length > 0 && (
-            <Disclosure>
-              <Disclosure.Heading className="m-0">
-                <Disclosure.Trigger className="flex w-full items-center rounded-lg text-left text-sm font-medium">
+            <Collapsible>
+              <h3 className="m-0">
+                <CollapsibleTrigger className="group flex w-full cursor-pointer items-center rounded-lg text-left text-sm font-medium">
                   {t('sharedCaps')}
                   <span className="ml-auto mr-2 font-medium tabular-nums">{evaluation.sharedTotal}</span>
-                  <Disclosure.Indicator className="ms-0 text-muted" />
-                </Disclosure.Trigger>
-              </Disclosure.Heading>
-              <Disclosure.Content>
-                <Disclosure.Body className="-mx-2 pt-1 -mb-2">
+                  <ChevronDown aria-hidden="true" className="size-4 flex-none text-muted transition-transform duration-250 group-data-[state=open]:-rotate-180" />
+                </CollapsibleTrigger>
+              </h3>
+              <CollapsibleContent>
+                <div className="pt-3">
                   <dl className="m-0 grid gap-2 text-sm">
                     {sharedRows.map((r) => {
                       const Icon = FACTOR_ICONS[r.key];
@@ -225,9 +226,9 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
                       );
                     })}
                   </dl>
-                </Disclosure.Body>
-              </Disclosure.Content>
-            </Disclosure>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
           )}
 
           {suggestions.length > 0 && (
@@ -236,9 +237,9 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
               <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
                 {suggestions.map((s, i) => (
                   <li key={s.key} style={order(i)} className="list-enter flex items-start gap-2.5 text-sm leading-normal text-muted">
-                    <Chip size="sm" variant="soft" color="accent" className="mt-px min-w-9 justify-center tabular-nums">
+                    <Badge size="sm" tone="accent" className="mt-px min-w-9 justify-center tabular-nums">
                       +{s.points}
-                    </Chip>
+                    </Badge>
                     {t(`sug.${s.key}`)}
                   </li>
                 ))}
@@ -247,18 +248,18 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
           )}
 
           <div className="flex items-center gap-1.5">
-            <Button className="min-w-0 flex-1 px-3" onPress={onOpenExport}>
+            <Button className="min-w-0 flex-1 px-3" onClick={onOpenExport}>
               <ImageDown aria-hidden="true" />
               {t('exportBtn')}
             </Button>
-            <Button variant="tertiary" className="px-3" onPress={onCopyLink}>
+            <Button variant="tertiary" className="px-3" onClick={onCopyLink}>
               <Swap id={String(copied)} className="!grid">
                 {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
               </Swap>
               {copied ? t('copied') : t('copyLink')}
             </Button>
             {total > 0 && (
-              <Button isIconOnly variant="ghost" className="text-muted" aria-label={t('reset')} onPress={onReset}>
+              <Button iconOnly variant="ghost" className="text-muted" aria-label={t('reset')} onClick={onReset}>
                 <RotateCcw aria-hidden="true" />
               </Button>
             )}

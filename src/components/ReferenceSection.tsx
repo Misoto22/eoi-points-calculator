@@ -2,7 +2,7 @@
 
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, Chip } from '@heroui/react';
+import { Badge, Card } from '@misoto22/folio';
 import {
   ArrowUpRight,
   BookOpen,
@@ -118,7 +118,7 @@ function ReferenceSection({ evaluation }: ReferenceSectionProps) {
 
           return (
             <li key={s.code} style={order(i)} className="reveal-item group min-w-0">
-              <Card className="h-full gap-0 rounded-[1.25rem] p-5 transition-transform duration-300 ease-out hover:-translate-y-1">
+              <Card className="flex h-full flex-col rounded-[1.25rem] p-5 transition-transform duration-300 ease-out hover:-translate-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-2xl leading-none font-medium tracking-[-0.02em]">{s.code}</span>
                   <a
@@ -145,9 +145,9 @@ function ReferenceSection({ evaluation }: ReferenceSectionProps) {
                 {jobMarks.length > 0 && (
                   <span className="mt-auto flex flex-wrap gap-1.5 pt-4">
                     {jobMarks.map((mark) => (
-                      <Chip key={mark.tag} size="sm" variant="soft" color="success" className="tabular-nums">
+                      <Badge key={mark.tag} size="sm" tone="success" className="tabular-nums">
                         {mark.tag} {mark.visas.join(' · ')}
-                      </Chip>
+                      </Badge>
                     ))}
                   </span>
                 )}

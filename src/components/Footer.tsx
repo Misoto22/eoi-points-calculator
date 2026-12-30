@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import { ToggleButton, ToggleButtonGroup } from '@heroui/react';
+import { ToggleGroup, ToggleGroupItem } from '@misoto22/folio';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { NAV_ITEMS } from './Header';
 import { Reveal, order } from './motion';
@@ -58,23 +58,24 @@ export default function Footer() {
 
       <div className="mt-14 flex flex-col items-center gap-5">
         <span className="text-sm text-muted">© 2026 Henry Chen</span>
-        <ToggleButtonGroup
-          aria-label={t('themeHint')}
+        <ToggleGroup
+          type="single"
+          variant="joined"
           size="sm"
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={[theme]}
-          onSelectionChange={(keys) => {
-            const next = THEMES.find((x) => keys.has(x.id));
+          aria-label={t('themeHint')}
+          value={theme}
+          onValueChange={(value) => {
+            // Pressing the current choice again reports an empty value: keep the choice
+            const next = THEMES.find((x) => x.id === value);
             if (next) setTheme(next.id);
           }}
         >
           {THEMES.map(({ id, key, icon: Icon }) => (
-            <ToggleButton key={id} id={id} isIconOnly aria-label={t(key)}>
+            <ToggleGroupItem key={id} value={id} iconOnly aria-label={t(key)}>
               <Icon aria-hidden="true" />
-            </ToggleButton>
+            </ToggleGroupItem>
           ))}
-        </ToggleButtonGroup>
+        </ToggleGroup>
       </div>
 
       {/* Outlined wordmark running off the bottom edge */}

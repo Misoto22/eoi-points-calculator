@@ -1,8 +1,8 @@
 'use client';
 
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LucideIcon } from 'lucide-react';
+import { Field } from '@misoto22/folio';
 import { FieldLabel } from './SelectField';
 import MonthPicker from './MonthPicker';
 
@@ -17,13 +17,10 @@ interface MonthFieldProps {
 
 /** Labelled, full-width month field */
 export default function MonthField({ label, icon, value, onChange, note }: MonthFieldProps) {
-  const id = useId();
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col gap-1">
-      <FieldLabel icon={icon} htmlFor={id}>{label}</FieldLabel>
-      <MonthPicker id={id} value={value} onChange={onChange} placeholder={t('tlPickMonth')} />
-      {note && <p className="m-0 mt-0.5 text-xs leading-normal text-muted">{note}</p>}
-    </div>
+    <Field className="gap-1" label={<FieldLabel icon={icon}>{label}</FieldLabel>} hint={note}>
+      <MonthPicker value={value} onChange={onChange} placeholder={t('tlPickMonth')} />
+    </Field>
   );
 }

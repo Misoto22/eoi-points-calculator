@@ -3,7 +3,7 @@
 import { memo, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, Chip } from '@heroui/react';
+import { Badge, Card } from '@misoto22/folio';
 import {
   ArrowDown,
   ArrowUp,
@@ -109,7 +109,7 @@ function Metric({
   children?: ReactNode;
 }) {
   return (
-    <Card className={`${GLASS} reveal-item gap-0 p-5`} style={order(index)}>
+    <Card className={`${GLASS} reveal-item p-5`} style={order(index)}>
       <div className="flex items-center gap-2 text-sm text-muted">
         <Icon aria-hidden="true" className="size-4 flex-none" strokeWidth={2.2} />
         {label}
@@ -136,7 +136,7 @@ function PanelTitle({ icon, children }: { icon: LucideIcon; children: ReactNode 
   );
 }
 
-const GLASS = 'rounded-[1.25rem] bg-surface/90';
+const GLASS = 'flex flex-col rounded-[1.25rem] bg-surface/90';
 const TH = 'py-2 text-xs font-medium text-muted';
 const TD = 'py-3 pl-3 text-right whitespace-nowrap';
 
@@ -213,7 +213,7 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
 
       <Reveal className="stage stage-lavender mt-10 grid gap-3 rounded-[1.75rem] p-3 sm:rounded-[2.5rem] sm:p-8">
         {!started ? (
-          <Card className={`${GLASS} px-6`}>
+          <Card className={`${GLASS} px-6 py-4`}>
             <EmptyState icon={ClipboardList}>{t('cmp.empty')}</EmptyState>
           </Card>
         ) : (
@@ -326,7 +326,7 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
 
             {/* A long table fills the row height; a short one would only stretch */}
             <div className={`grid gap-3 lg:grid-cols-2 ${visibleRows.length < 5 ? 'items-start' : ''}`}>
-              <Card className={`${GLASS} gap-0 p-5 sm:p-6`}>
+              <Card className={`${GLASS} p-5 sm:p-6`}>
                 <table className="h-full w-full border-collapse text-sm tabular-nums">
                   <caption className="pb-3 text-left">
                     <PanelTitle icon={ListChecks}>{t('cmp.factors')}</PanelTitle>
@@ -365,9 +365,9 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
                                 {r.key === 'work' ? t('cmp.work') : t(`bd.${r.key}`)}
                               </span>
                               {tag && (
-                                <Chip size="sm" variant="soft">
+                                <Badge size="sm">
                                   {t(tag)}
-                                </Chip>
+                                </Badge>
                               )}
                             </span>
                           </th>
@@ -427,7 +427,7 @@ function ComparisonSection({ shared, jobs, dates, today }: ComparisonSectionProp
                   </Card>
                 )}
 
-                <Card className={`${GLASS} flex-1 gap-0 p-5 sm:p-6`}>
+                <Card className={`${GLASS} flex-1 p-5 sm:p-6`}>
                   <table className="h-full w-full border-collapse text-sm tabular-nums">
                     <caption className="pb-3 text-left">
                       <PanelTitle icon={Stamp}>{t('cmp.visas')}</PanelTitle>
