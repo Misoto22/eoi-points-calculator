@@ -79,7 +79,7 @@ export default function MonthPicker({ id, value, onChange, placeholder, inline, 
             size={inline ? 'sm' : 'md'}
             variant="ghost"
             className={inline
-              ? 'h-8 min-h-8 rounded-lg px-2 text-[0.8125rem] font-normal'
+              ? 'h-8 min-h-8 rounded-lg px-2 data-[state=open]:bg-default text-[0.8125rem] leading-[1.42857] font-normal'
               : 'h-11 min-w-0 flex-1 justify-between rounded-(--field-radius) bg-fill px-3 font-normal hover:bg-fill-hover'}
           >
             {label && <span className="sr-only">{label}</span>}
@@ -89,7 +89,7 @@ export default function MonthPicker({ id, value, onChange, placeholder, inline, 
             {!inline && <CalendarDays aria-hidden="true" className="text-muted" />}
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="start" label={label ?? placeholder} className="w-[17rem] p-3">
+        <PopoverContent collisionPadding={12} align="start" label={label ?? placeholder} className="w-[17rem] p-3">
           <div className="flex items-center justify-between gap-2">
             <Button iconOnly size="sm" variant="ghost" aria-label={t('prevYear')} onClick={() => showYear(viewYear - 1)}>
               <ChevronLeft aria-hidden="true" />

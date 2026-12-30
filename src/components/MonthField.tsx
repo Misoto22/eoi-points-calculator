@@ -19,7 +19,7 @@ interface MonthFieldProps {
 export default function MonthField({ label, icon, value, onChange, note }: MonthFieldProps) {
   const { t } = useTranslation();
   return (
-    <Field className="gap-1" label={<FieldLabel icon={icon}>{label}</FieldLabel>} hint={note}>
+    <Field className="gap-1" label={<FieldLabel icon={icon}>{label}</FieldLabel>} hint={note && <span className="block pt-0.5 leading-normal">{note}</span>}>
       <MonthPicker value={value} onChange={onChange} placeholder={t('tlPickMonth')} />
     </Field>
   );

@@ -50,6 +50,7 @@ export default function SelectField({ label, icon, placeholder, options, value, 
       <Select
         label={label}
         variant="quiet"
+        sideOffset={8}
         className="min-h-11"
         placeholder={placeholder}
         disabled={!!lockedNote}
@@ -57,7 +58,7 @@ export default function SelectField({ label, icon, placeholder, options, value, 
         onValueChange={(next) => onPick(next === NONE_KEY ? '' : next)}
         valueContent={
           selected && (
-            <span className="flex items-center justify-between gap-3">
+            <span className="flex items-center justify-between gap-3 leading-6 whitespace-normal sm:leading-5">
               <span>{selected.label}</span>
               {selected.points !== undefined && (
                 <Swap id={selected.value} className={POINTS_CLASS}>
@@ -80,7 +81,7 @@ export default function SelectField({ label, icon, placeholder, options, value, 
           <SelectItem
             key={o.value || NONE_KEY}
             value={o.value || NONE_KEY}
-            endContent={o.points !== undefined && <span className={POINTS_CLASS}>{pointsTag(o.points)}</span>}
+            endContent={o.points !== undefined && <span className={`block ${POINTS_CLASS}`}>{pointsTag(o.points)}</span>}
           >
             {o.label}
           </SelectItem>

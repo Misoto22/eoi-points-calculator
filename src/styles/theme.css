@@ -28,6 +28,9 @@
   --default-soft: color-mix(in oklab, var(--default) 50%, transparent);
   --default-soft-foreground: var(--default-foreground);
 
+  /* Behind an open dialog */
+  --scrim-filter: blur(12px);
+
   /* Aliases used by the timeline chart */
   --ink: var(--foreground);
   --ink-soft: color-mix(in oklab, var(--foreground) 80%, var(--background));

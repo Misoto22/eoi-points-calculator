@@ -76,6 +76,7 @@ export default function ExportModal({ open, onClose, evaluation, goal }: ExportM
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent
         size="sm"
+        className="[--modal-shift:-50%] [--modal-top:50%]"
         title={t('exportBtn')}
         closeLabel={t('close')}
         footer={
@@ -83,6 +84,7 @@ export default function ExportModal({ open, onClose, evaluation, goal }: ExportM
             <ToggleGroup
               type="single"
               variant="joined"
+              className="[--joined-rule:transparent]"
               aria-label={t('themeHint')}
               value={cardTheme}
               onValueChange={(next) => {

@@ -93,7 +93,7 @@ function JobCard({
                 {t('jobSubtotal')}{' '}
                 <span className="text-base font-medium tabular-nums text-foreground">{evaluation.base}</span>
               </span>
-              <ChevronDown aria-hidden="true" className="size-4 flex-none text-muted transition-transform duration-250 group-data-[state=open]:-rotate-180" />
+              <ChevronDown aria-hidden="true" className="-mx-px size-4.5 flex-none text-muted transition-transform duration-250 group-data-[state=open]:-rotate-180" strokeWidth={2} />
             </CollapsibleTrigger>
           </h3>
           {canRemove && (

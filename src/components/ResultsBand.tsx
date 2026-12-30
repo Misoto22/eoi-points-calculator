@@ -109,7 +109,7 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
               <ScoreNumber value={total} />
               <span className="text-sm text-muted">{t('points')}</span>
             </div>
-            <Badge className="mt-4" tone={goalReached ? 'success' : total >= MIN_POINTS ? 'accent' : 'neutral'}>
+            <Badge className="mt-4 gap-0.5 px-2" tone={goalReached ? 'success' : total >= MIN_POINTS ? 'accent' : 'neutral'}>
               <Swap id={statusLine}>{statusLine}</Swap>
             </Badge>
             <p className="mt-3 mb-0 flex items-start gap-2 text-sm leading-normal text-muted">
@@ -122,6 +122,7 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
             <div className="relative">
               <Meter
                 hideLabel
+                className="pt-1"
                 label={t('totalCaps')}
                 value={Math.min(total, goal)}
                 max={goal}
@@ -150,7 +151,7 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
                   aria-label={t('goal')}
                   variant="quiet"
                   steppers="split"
-                  className="w-32 text-center"
+                  className="w-32 [&_input]:text-center"
                   value={goal}
                   min={GOAL_RANGE.min}
                   max={GOAL_RANGE.max}
@@ -207,7 +208,7 @@ function ResultsBand({ evaluation, shared, goal, onGoalChange, onOpenExport, onC
                 <CollapsibleTrigger className="group flex w-full cursor-pointer items-center rounded-lg text-left text-sm font-medium">
                   {t('sharedCaps')}
                   <span className="ml-auto mr-2 font-medium tabular-nums">{evaluation.sharedTotal}</span>
-                  <ChevronDown aria-hidden="true" className="size-4 flex-none text-muted transition-transform duration-250 group-data-[state=open]:-rotate-180" />
+                  <ChevronDown aria-hidden="true" className="-mx-px size-4.5 flex-none text-muted transition-transform duration-250 group-data-[state=open]:-rotate-180" strokeWidth={2} />
                 </CollapsibleTrigger>
               </h3>
               <CollapsibleContent>
