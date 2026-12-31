@@ -1,6 +1,7 @@
 'use client';
 
-import { Checkbox } from '@heroui/react';
+import { useId } from 'react';
+import { Checkbox } from '@misoto22/folio';
 import type { LucideIcon } from 'lucide-react';
 import { pointsTag } from './SelectField';
 import { Swap } from './motion';
@@ -17,16 +18,14 @@ interface CheckRowProps {
 }
 
 export default function CheckRow({ label, icon: Icon, hint, checked, points, onToggle }: CheckRowProps) {
+  const id = useId();
+  // The whole row is the label, so a press anywhere on it toggles the box
   return (
-    <Checkbox
-      isSelected={checked}
-      onChange={onToggle}
-      className={`h-full w-full rounded-2xl transition-[background-color,transform] duration-200 active:scale-[0.99] ${checked ? 'bg-accent-soft' : 'bg-fill hover:bg-fill-hover'}`}
+    <label
+      className={`flex h-full w-full cursor-pointer items-start gap-3 rounded-2xl px-4 py-3.5 transition-[background-color,transform] duration-200 active:scale-[0.99] ${checked ? 'bg-accent-soft' : 'bg-fill hover:bg-fill-hover'}`}
     >
-      <Checkbox.Content className="flex w-full items-start gap-3 px-4 py-3.5 font-normal">
-        <Checkbox.Control className="mt-0.5 rounded-[5px] before:rounded-[5px]">
-          <Checkbox.Indicator />
-        </Checkbox.Control>
+      <Checkbox checked={checked} onCheckedChange={onToggle} aria-labelledby={id} className="mt-0.5 rounded-[5px]" />
+      <span id={id} className="flex min-w-0 flex-1 items-start gap-3">
         <span className="min-w-0 flex-1 text-sm leading-normal">
           <span className="flex items-start gap-2">
             {Icon && (
@@ -47,7 +46,7 @@ export default function CheckRow({ label, icon: Icon, hint, checked, points, onT
             <Swap id={String(checked)}>{pointsTag(points)}</Swap>
           </span>
         )}
-      </Checkbox.Content>
-    </Checkbox>
+      </span>
+    </label>
   );
 }

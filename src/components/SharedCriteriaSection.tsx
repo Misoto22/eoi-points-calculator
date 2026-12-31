@@ -2,7 +2,7 @@
 
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card } from '@heroui/react';
+import { Card } from '@misoto22/folio';
 import { UserRound } from 'lucide-react';
 import { CardHeading } from './SectionHeading';
 import { FACTOR_ICONS } from './icons';
@@ -50,7 +50,7 @@ function SharedCriteriaSection({
 
   return (
     <section id="criteria">
-      <Card className="gap-7 rounded-[1.25rem] p-5 sm:p-6">
+      <Card className="flex flex-col gap-7 rounded-[1.25rem] p-5 sm:p-6">
         <CardHeading icon={UserRound} title={t('sections.shared')} note={t('sharedNote')} />
         <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
           {SELECT_FIELDS.map((field) => (

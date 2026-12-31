@@ -1,10 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import type { Key } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Chip, ComboBox, Input, ListBox } from '@heroui/react';
-import { IdCard, X } from 'lucide-react';
+import { Autocomplete, Badge, Button, Field } from '@misoto22/folio';
+import { Check, IdCard, X } from 'lucide-react';
 import { FieldLabel } from './SelectField';
 import type { Occupation } from '@/data/occupations';
 import { occupations } from '@/data/occupations';
@@ -17,6 +16,9 @@ interface OccupationFieldProps {
 }
 
 const MAX_RESULTS = 40;
+// 7.5, not 8: the list rounds its place to a whole pixel, and the half makes
+// it round down
+const LIST_GAP = 7.5;
 // Prebuilt lowercase index so a search keystroke doesn't re-lowercase all
 // 500+ occupation names
 const searchIndex = occupations.map((o) => ({ occ: o, enLower: o.en.toLowerCase() }));
@@ -43,17 +45,12 @@ export default function OccupationField({ anzsco, lang, onChange }: OccupationFi
 
   // Untouched text of the current pick is not a search: reopening shows the full list
   const matches = useMemo(() => search(query === selectedText ? '' : query), [query, selectedText]);
-  const items = useMemo(() => {
-    const shown = matches.slice(0, MAX_RESULTS);
-    // The combobox reads the pick's text from the collection, so keep it present
-    return selected && !shown.includes(selected) ? [selected, ...shown] : shown;
-  }, [matches, selected]);
+  const options = matches.slice(0, MAX_RESULTS).map((occ) => ({ value: occ.anzsco, label: displayText(occ) }));
 
-  // Value and text are both controlled, so the combobox leaves the text to us
-  const pick = (key: Key | null) => {
-    if (key === null) return;
-    onChange(String(key));
-    setQuery(displayText(findOccupation(String(key))));
+  // Value and text are both controlled, so the field leaves the text to us
+  const pick = (value: string) => {
+    onChange(value);
+    setQuery(displayText(findOccupation(value)));
   };
 
   const clear = () => {
@@ -62,50 +59,50 @@ export default function OccupationField({ anzsco, lang, onChange }: OccupationFi
   };
 
   return (
-    <ComboBox
-      fullWidth
-      variant="secondary"
-      menuTrigger="focus"
-      allowsEmptyCollection
-      items={items}
-      inputValue={query}
-      onInputChange={setQuery}
-      value={selected ? selected.anzsco : null}
-      onChange={pick}
-    >
-      <FieldLabel icon={IdCard}>{t('jobField')}</FieldLabel>
-      <div className="flex items-center gap-1">
-        <ComboBox.InputGroup className="flex-1">
-          <Input placeholder={t('jobSearch')} className="h-11" />
-          <ComboBox.Trigger />
-        </ComboBox.InputGroup>
-        {selected && (
-          <Button isIconOnly slot={null} variant="ghost" size="sm" className="text-muted" aria-label={t('clearOcc')} onPress={clear}>
-            <X aria-hidden="true" />
-          </Button>
-        )}
-      </div>
-      <ComboBox.Popover>
-        <ListBox<Occupation>
-          className="max-h-72"
-          renderEmptyState={() => <p className="m-0 px-3 py-4 text-sm text-muted">{t('occNo')}</p>}
-        >
-          {(o: Occupation) => (
-            <ListBox.Item id={o.anzsco} textValue={displayText(o)}>
-              <span className="w-14 flex-none text-xs tabular-nums text-muted">{o.anzsco}</span>
-              <span className="min-w-0 flex-1 text-sm">
-                {lang === 'zh' ? o.zh : o.en}
-                {lang === 'zh' && <span className="block text-xs text-muted">{o.en}</span>}
-              </span>
-              <Chip size="sm" variant="soft">{o.list}</Chip>
-              <ListBox.ItemIndicator />
-            </ListBox.Item>
-          )}
-        </ListBox>
-        <p className="m-0 border-t border-separator px-4 py-2.5 text-xs text-muted">
-          {t('occCount', { n: Math.min(MAX_RESULTS, matches.length), m: matches.length })} · {t('occHint')}
-        </p>
-      </ComboBox.Popover>
-    </ComboBox>
+    <div className="flex items-end gap-1">
+      <Field className="min-w-0 flex-1 gap-1" label={<FieldLabel icon={IdCard}>{t('jobField')}</FieldLabel>}>
+        <Autocomplete
+          label={t('jobField')}
+          variant="quiet"
+          className="h-11"
+          placeholder={t('jobSearch')}
+          openOnFocus
+          autoHighlight={false}
+          showChevron
+          sideOffset={LIST_GAP}
+          options={options}
+          shouldFilter={false}
+          value={selected?.anzsco ?? ''}
+          onValueChange={pick}
+          inputValue={query}
+          onInputValueChange={setQuery}
+          emptyMessage={<span className="-my-0.5 block px-0.5 text-start">{t('occNo')}</span>}
+          renderOption={({ value }, { selected: picked }) => {
+            const occ = findOccupation(value);
+            return occ && (
+              <>
+                <span className="flex min-w-0 flex-1 items-center gap-3">
+                  <span className="w-14 flex-none text-xs tabular-nums text-muted">{occ.anzsco}</span>
+                  <span className="min-w-0 flex-1 text-sm">
+                    {lang === 'zh' ? occ.zh : occ.en}
+                    {lang === 'zh' && <span className="block text-xs text-muted">{occ.en}</span>}
+                  </span>
+                  <Badge size="sm">{occ.list}</Badge>
+                </span>
+                <span className="grid size-4 flex-none place-items-center">
+                  {picked && <Check aria-hidden="true" className="size-[0.73rem]" strokeWidth={2.28} />}
+                </span>
+              </>
+            );
+          }}
+          footer={`${t('occCount', { n: options.length, m: matches.length })} · ${t('occHint')}`}
+        />
+      </Field>
+      {selected && (
+        <Button iconOnly variant="ghost" size="sm" className="mb-1 text-muted md:mb-1.5" aria-label={t('clearOcc')} onClick={clear}>
+          <X aria-hidden="true" />
+        </Button>
+      )}
+    </div>
   );
 }

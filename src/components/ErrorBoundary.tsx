@@ -2,7 +2,7 @@
 
 import { Component } from 'react';
 import type { ReactNode, ErrorInfo } from 'react';
-import { Button } from '@heroui/react';
+import { Button } from '@misoto22/folio';
 
 interface Props {
   children: ReactNode;
@@ -33,7 +33,7 @@ export default class ErrorBoundary extends Component<Props, State> {
           <h1 className="m-0 text-3xl font-medium tracking-[-0.03em]">Something went wrong</h1>
           <p className="mt-3 mb-6 text-sm text-muted">Refresh the page to continue. Your entries are saved in this browser.</p>
           <Button
-            onPress={() => {
+            onClick={() => {
               this.setState({ hasError: false });
               window.location.reload();
             }}

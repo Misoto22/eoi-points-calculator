@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card } from '@heroui/react';
+import { Button, Card } from '@misoto22/folio';
 import { Share } from 'lucide-react';
 
 const DISMISS_KEY = 'eoi-install-dismissed';
@@ -69,7 +69,7 @@ export default function InstallPrompt() {
     <Card
       role="status"
       aria-live="polite"
-      className="fixed right-4 left-4 z-50 gap-0 p-5 shadow-overlay sm:left-auto sm:w-[22rem]"
+      className="fixed right-4 left-4 z-50 p-5 shadow-overlay sm:left-auto sm:w-[22rem]"
       style={{ bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}
     >
       <p className="m-0 text-sm font-medium">{t('pwaTitle')}</p>
@@ -83,8 +83,8 @@ export default function InstallPrompt() {
         )}
       </p>
       <div className="mt-4 flex items-center gap-2">
-        {mode === 'chromium' && <Button size="sm" onPress={install}>{t('pwaInstall')}</Button>}
-        <Button size="sm" variant="tertiary" onPress={dismiss}>{t('pwaLater')}</Button>
+        {mode === 'chromium' && <Button size="sm" onClick={install}>{t('pwaInstall')}</Button>}
+        <Button size="sm" variant="tertiary" onClick={dismiss}>{t('pwaLater')}</Button>
       </div>
     </Card>
   );

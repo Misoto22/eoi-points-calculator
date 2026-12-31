@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Modal, Skeleton, ToggleButton, ToggleButtonGroup } from '@heroui/react';
+import { Button, Dialog, DialogContent, Skeleton, ToggleGroup, ToggleGroupItem } from '@misoto22/folio';
 import { Download } from 'lucide-react';
 import type { Evaluation } from '@/lib/points';
 import { drawCard, ensureCardFonts } from '@/lib/exportCard';
@@ -73,43 +73,42 @@ export default function ExportModal({ open, onClose, evaluation, goal }: ExportM
   };
 
   return (
-    <Modal.Backdrop variant="blur" isOpen={open} onOpenChange={(next) => { if (!next) onClose(); }}>
-      <Modal.Container size="sm" placement="center">
-        <Modal.Dialog>
-          <Modal.CloseTrigger aria-label={t('close')} />
-          <Modal.Header>
-            <Modal.Heading>{t('exportBtn')}</Modal.Heading>
-          </Modal.Header>
-          <Modal.Body>
-            {img ? (
-              /* Canvas-generated preview, not a static asset */
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={img} alt={t('cardPreviewAlt')} className="mx-auto block max-h-[60vh] max-w-full rounded-2xl border border-border" />
-            ) : (
-              <Skeleton className="aspect-[3/4] max-h-[60vh] w-full rounded-2xl" />
-            )}
-          </Modal.Body>
-          <Modal.Footer className="justify-between">
-            <ToggleButtonGroup
+    <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+      <DialogContent
+        size="sm"
+        className="[--modal-shift:-50%] [--modal-top:50%]"
+        title={t('exportBtn')}
+        closeLabel={t('close')}
+        footer={
+          <div className="flex w-full flex-wrap items-center justify-between gap-2">
+            <ToggleGroup
+              type="single"
+              variant="joined"
+              className="[--joined-rule:transparent]"
               aria-label={t('themeHint')}
-              selectionMode="single"
-              disallowEmptySelection
-              selectedKeys={[cardTheme]}
-              onSelectionChange={(keys) => {
-                const [next] = keys;
+              value={cardTheme}
+              onValueChange={(next) => {
                 if (next === 'light' || next === 'dark') setCardTheme(next);
               }}
             >
-              <ToggleButton id="light">{t('cardLight')}</ToggleButton>
-              <ToggleButton id="dark">{t('cardDark')}</ToggleButton>
-            </ToggleButtonGroup>
-            <Button onPress={download} isDisabled={!img}>
+              <ToggleGroupItem value="light">{t('cardLight')}</ToggleGroupItem>
+              <ToggleGroupItem value="dark">{t('cardDark')}</ToggleGroupItem>
+            </ToggleGroup>
+            <Button onClick={download} disabled={!img}>
               <Download aria-hidden="true" />
               {t('download')}
             </Button>
-          </Modal.Footer>
-        </Modal.Dialog>
-      </Modal.Container>
-    </Modal.Backdrop>
+          </div>
+        }
+      >
+        {img ? (
+          /* Canvas-generated preview, not a static asset */
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={img} alt={t('cardPreviewAlt')} className="mx-auto block max-h-[60vh] max-w-full rounded-2xl border border-border" />
+        ) : (
+          <Skeleton shimmer className="aspect-[3/4] h-auto max-h-[60vh] w-full rounded-2xl" />
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

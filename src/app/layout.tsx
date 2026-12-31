@@ -64,7 +64,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${hostGrotesk.variable}`}>
+    <html data-look="capsule" lang="en" suppressHydrationWarning className={`${inter.variable} ${hostGrotesk.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{

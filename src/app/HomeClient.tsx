@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Skeleton } from '@heroui/react';
+import { Button, Skeleton } from '@misoto22/folio';
 import { BriefcaseBusiness, Calculator, Plus } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
@@ -59,8 +59,8 @@ function PageSkeleton({ heading, children }: HomeClientProps) {
         <div className="px-2 sm:px-4">
           <div className={`stage stage-blue ${STAGE}`}>
             <div className={`${WINDOW} grid gap-3 wide:grid-cols-[minmax(0,1fr)_23rem]`}>
-              <Skeleton className="h-[32rem] rounded-[1.25rem]" />
-              <Skeleton className="h-[32rem] rounded-[1.25rem]" />
+              <Skeleton shimmer className="h-[32rem] rounded-[1.25rem]" />
+              <Skeleton shimmer className="h-[32rem] rounded-[1.25rem]" />
             </div>
           </div>
         </div>
@@ -274,7 +274,7 @@ const PageContent = ({ heading, children }: HomeClientProps) => {
                     ))}
                   </AnimatePresence>
                   {jobs.length < MAX_JOBS && (
-                    <Button fullWidth variant="tertiary" className="h-12 rounded-[1.25rem] md:h-12" onPress={addJob}>
+                    <Button fullWidth variant="tertiary" className="h-12 rounded-[1.25rem] md:h-12" onClick={addJob}>
                       <Plus aria-hidden="true" />
                       {t('addJob')}
                     </Button>

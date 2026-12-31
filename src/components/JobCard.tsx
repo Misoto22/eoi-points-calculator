@@ -2,8 +2,8 @@
 
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Chip, Disclosure } from '@heroui/react';
-import { FileCheck2, Trash2 } from 'lucide-react';
+import { Badge, Button, Card, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@misoto22/folio';
+import { ChevronDown, FileCheck2, Trash2 } from 'lucide-react';
 import { FACTOR_ICONS } from './icons';
 import SelectField from './SelectField';
 import CheckRow from './CheckRow';
@@ -73,38 +73,38 @@ function JobCard({
   }
 
   return (
-    <Card className="gap-0 rounded-[1.25rem] p-0">
-      <Disclosure isExpanded={!collapsed} onExpandedChange={() => onToggle(job.id)}>
+    <Card className="rounded-[1.25rem]">
+      <Collapsible open={!collapsed} onOpenChange={() => onToggle(job.id)}>
         <div className="flex items-center gap-1 pr-3">
-          <Disclosure.Heading className="m-0 min-w-0 flex-1">
-            <Disclosure.Trigger className="flex w-full items-center gap-3 rounded-[1.25rem] px-5 py-4 text-left sm:px-6">
+          <h3 className="m-0 min-w-0 flex-1">
+            <CollapsibleTrigger className="group flex w-full cursor-pointer items-center gap-3 rounded-[1.25rem] px-5 py-4 text-left sm:px-6">
               <span className="grid size-8 flex-none place-items-center rounded-[0.625rem] bg-accent-soft font-display text-sm font-medium text-accent-soft-foreground">{tag}</span>
               <span className="min-w-0 flex-1 truncate text-sm font-medium">
                 {occ ? (lang === 'zh' ? occ.zh : occ.en) : <span className="text-muted">{t('jobCaps')}</span>}
               </span>
               {collapsed && (
                 <span className="hidden flex-none items-center gap-1.5 sm:flex">
-                  {job.ausWork && <Chip size="sm" variant="soft">{t('chipAus', { v: job.ausWork })}</Chip>}
-                  {job.overseasWork && <Chip size="sm" variant="soft">{t('chipOvs', { v: job.overseasWork })}</Chip>}
-                  {job.professionalYear && <Chip size="sm" variant="soft">PY</Chip>}
+                  {job.ausWork && <Badge size="sm">{t('chipAus', { v: job.ausWork })}</Badge>}
+                  {job.overseasWork && <Badge size="sm">{t('chipOvs', { v: job.overseasWork })}</Badge>}
+                  {job.professionalYear && <Badge size="sm">PY</Badge>}
                 </span>
               )}
               <span className="flex-none text-xs text-muted">
                 {t('jobSubtotal')}{' '}
                 <span className="text-base font-medium tabular-nums text-foreground">{evaluation.base}</span>
               </span>
-              <Disclosure.Indicator className="ms-0 text-muted" />
-            </Disclosure.Trigger>
-          </Disclosure.Heading>
+              <ChevronDown aria-hidden="true" className="-mx-px size-4.5 flex-none text-muted transition-transform duration-250 group-data-[state=open]:-rotate-180" strokeWidth={2} />
+            </CollapsibleTrigger>
+          </h3>
           {canRemove && (
-            <Button isIconOnly size="sm" variant="ghost" className="text-muted hover:text-danger" aria-label={t('removeJob')} onPress={() => onRemove(job.id)}>
+            <Button iconOnly size="sm" variant="ghost" className="text-muted hover:text-danger" aria-label={t('removeJob')} onClick={() => onRemove(job.id)}>
               <Trash2 aria-hidden="true" />
             </Button>
           )}
         </div>
 
-        <Disclosure.Content>
-          <Disclosure.Body className="grid gap-6 px-3 pt-1 pb-4 sm:px-4 sm:pb-5">
+        <CollapsibleContent>
+          <div className="grid gap-6 px-5 pt-3 pb-6 sm:px-6 sm:pb-7">
             <OccupationField key={lang} anzsco={job.anzsco} lang={lang} onChange={(anzsco) => patch({ anzsco })} />
 
             <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
@@ -160,9 +160,9 @@ function JobCard({
               points={professionalYearPoints}
               onToggle={() => patch({ professionalYear: !job.professionalYear })}
             />
-          </Disclosure.Body>
-        </Disclosure.Content>
-      </Disclosure>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     </Card>
   );
 }

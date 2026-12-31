@@ -38,7 +38,7 @@ All point values, pathway rules and per-state occupation lists live in `src/data
 |----------------|------------------------------------------|
 | **Framework**  | Next.js 16 (App Router)                |
 | **Language**   | TypeScript 6 (Strict Mode)             |
-| **UI Library** | React 19, HeroUI 3, Lucide icons       |
+| **UI Library** | React 19, folio, Lucide icons          |
 | **Motion**     | Motion (`motion/react`), CSS           |
 | **Styling**    | Tailwind CSS 4 (CSS-first config)      |
 | **Type**       | Host Grotesk + Inter + system Chinese  |
@@ -51,8 +51,8 @@ All point values, pathway rules and per-state occupation lists live in `src/data
 
 ### Styling notes
 
-- `src/styles/globals.css` holds the theme: HeroUI's default tokens plus the few values this app overrides.
-- `src/styles/heroui.css` imports the stylesheet of each HeroUI component in use. Add a line there when you use a new one, or it renders unstyled.
+- `src/styles/theme.css` holds the theme: every colour, corner and shadow, in light and dark.
+- Components come from [`@misoto22/folio`](https://github.com/Misoto22/folio), which reads the names in `theme.css`. `globals.css` must import its stylesheet first.
 - TypeScript stays on 6.x and ESLint on 9.x until `eslint-config-next` and its plugins support newer majors.
 
 ## 🚀 Getting Started

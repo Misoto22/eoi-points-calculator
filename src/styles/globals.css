@@ -1,43 +1,13 @@
+/* First, so its cascade layer is the lowest and nothing in it wins over the app */
+@import '@misoto22/folio/heroui.css';
 @import 'tailwindcss';
-@import './heroui.css';
+@import './theme.css';
 
 @theme {
   --font-sans: var(--font-inter), 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
   --font-display: var(--font-host-grotesk), var(--font-inter), 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
   /* Two-column desktop layout kicks in here (inputs left, sticky results right) */
   --breakpoint-wide: 68rem;
-}
-
-/*
- * Theme. HeroUI's default tokens (@heroui/styles/themes/default) are the base;
- * only the values that differ are set here. Status and accent colors are
- * darkened in light mode so they clear WCAG AA (4.5:1) as small text.
- */
-:root {
-  --radius: 0.625rem;
-  --accent: oklch(0.57 0.205 257);
-  --focus: var(--accent);
-
-  /* Aliases used by the timeline chart */
-  --ink: var(--foreground);
-  --ink-soft: color-mix(in oklab, var(--foreground) 80%, var(--background));
-  --hair: var(--border);
-  --hair-soft: var(--separator);
-}
-
-:root,
-.light {
-  --danger: oklch(0.55 0.21 25.7);
-}
-
-.dark {
-  --accent: oklch(0.6 0.19 256);
-  --danger: oklch(0.68 0.19 24.6);
-  /* Re-resolve the aliases against the dark tokens */
-  --ink: var(--foreground);
-  --ink-soft: color-mix(in oklab, var(--foreground) 80%, var(--background));
-  --hair: var(--border);
-  --hair-soft: var(--separator);
 }
 
 html {
@@ -185,20 +155,11 @@ section[id],
 
 /*
  * Browser extensions inject plain rules such as `button:disabled { background: gray }`.
- * Those beat every layered component style, so the disabled fills are repeated
- * here outside the layers.
+ * Those beat every layered component style, so a disabled control is sent back
+ * to the fill its own layer gives it.
  */
-.button:disabled {
-  background-color: var(--button-bg);
-}
-
-.select--secondary .select__trigger:disabled {
-  background-color: var(--select-trigger-bg);
-}
-
-.number-field__increment-button:disabled,
-.number-field__decrement-button:disabled {
-  background-color: transparent;
+button:disabled:disabled {
+  background-color: revert-layer;
 }
 
 /* FAQ answers slide open where the browser can animate to a content height */

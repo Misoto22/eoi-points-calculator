@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Input, Popover } from '@heroui/react';
+import { Button, Input, Popover, PopoverContent, PopoverTrigger } from '@misoto22/folio';
 import { CalendarDays, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { isYm } from '@/lib/types';
 
 interface MonthPickerProps {
-  /** Trigger element id so an external <label htmlFor> can target it */
+  /** Trigger element id, set by the Field around it so its label can target it */
   id?: string;
   value: string;               // YYYY-MM or ''
   onChange: (value: string) => void;
@@ -16,6 +16,8 @@ interface MonthPickerProps {
   inline?: boolean;
   /** Screen-reader label for triggers without an external <label> (inline rows) */
   label?: string;
+  /** Set by the Field around it, for the helper line */
+  'aria-describedby'?: string;
 }
 
 const MONTH_COUNT = 12;
@@ -32,7 +34,7 @@ function toYm(year: number, month: number): string {
 }
 
 /** Month picker: year stepper (or typed year) + 12-month grid. Emits YYYY-MM strings. */
-export default function MonthPicker({ id, value, onChange, placeholder, inline, label }: MonthPickerProps) {
+export default function MonthPicker({ id, value, onChange, placeholder, inline, label, 'aria-describedby': describedBy }: MonthPickerProps) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [viewYear, setViewYear] = useState(() => new Date().getFullYear());
@@ -69,75 +71,76 @@ export default function MonthPicker({ id, value, onChange, placeholder, inline, 
 
   return (
     <div className={inline ? 'inline-flex max-w-full items-center' : 'flex w-full items-center gap-1'}>
-      <Popover isOpen={open} onOpenChange={onOpenChange}>
-        <Button
-          id={id}
-          size={inline ? 'sm' : 'md'}
-          variant="ghost"
-          className={inline
-            ? 'h-8 rounded-lg px-2 text-[0.8125rem] font-normal'
-            : 'h-11 min-w-0 flex-1 justify-between rounded-field bg-fill px-3 font-normal hover:bg-fill-hover md:h-11'}
-        >
-          {label && <span className="sr-only">{label}</span>}
-          <span className={valid ? 'tabular-nums text-foreground' : 'text-muted'}>
-            {valid ? value.replace('-', ' / ') : placeholder}
-          </span>
-          {!inline && <CalendarDays aria-hidden="true" className="text-muted" />}
-        </Button>
-        <Popover.Content placement="bottom start" className="w-[17rem]">
-          <Popover.Dialog aria-label={label ?? placeholder} className="p-3">
-            <div className="flex items-center justify-between gap-2">
-              <Button isIconOnly size="sm" variant="ghost" aria-label={t('prevYear')} onPress={() => showYear(viewYear - 1)}>
-                <ChevronLeft aria-hidden="true" />
-              </Button>
-              <Input
-                aria-label={t('year')}
-                inputMode="numeric"
-                variant="secondary"
-                value={yearDraft}
-                onChange={(e) => onYearInput(e.target.value)}
-                onBlur={() => setYearDraft(String(viewYear))}
-                className="w-20 text-center font-medium tabular-nums"
-              />
-              <Button isIconOnly size="sm" variant="ghost" aria-label={t('nextYear')} onPress={() => showYear(viewYear + 1)}>
-                <ChevronRight aria-hidden="true" />
-              </Button>
-            </div>
-            <div className="mt-2 grid grid-cols-4 gap-1">
-              {names.map((name, i) => {
-                const ym = toYm(viewYear, i + 1);
-                const selected = ym === value;
-                return (
-                  <Button
-                    key={ym}
-                    size="sm"
-                    variant={selected ? 'primary' : 'ghost'}
-                    aria-pressed={selected}
-                    onPress={() => commit(ym)}
-                    className="h-10 w-full rounded-xl px-0 font-normal md:h-10"
-                  >
-                    {name}
-                  </Button>
-                );
-              })}
-            </div>
-            <div className="mt-2 flex justify-between">
-              <Button size="sm" variant="ghost" className="text-muted" onPress={() => commit('')}>{t('tlClear')}</Button>
-              <Button size="sm" variant="ghost" className="text-muted" onPress={() => commit(toYm(now.getFullYear(), now.getMonth() + 1))}>
-                {t('tlThisMonth')}
-              </Button>
-            </div>
-          </Popover.Dialog>
-        </Popover.Content>
+      <Popover open={open} onOpenChange={onOpenChange}>
+        <PopoverTrigger asChild>
+          <Button
+            id={id}
+            aria-describedby={describedBy}
+            size={inline ? 'sm' : 'md'}
+            variant="ghost"
+            className={inline
+              ? 'h-8 min-h-8 rounded-lg px-2 data-[state=open]:bg-default text-[0.8125rem] leading-[1.42857] font-normal'
+              : 'h-11 min-w-0 flex-1 justify-between rounded-(--field-radius) bg-fill px-3 font-normal hover:bg-fill-hover'}
+          >
+            {label && <span className="sr-only">{label}</span>}
+            <span className={valid ? 'tabular-nums text-foreground' : 'text-muted'}>
+              {valid ? value.replace('-', ' / ') : placeholder}
+            </span>
+            {!inline && <CalendarDays aria-hidden="true" className="text-muted" />}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent collisionPadding={12} align="start" label={label ?? placeholder} className="w-[17rem] p-3">
+          <div className="flex items-center justify-between gap-2">
+            <Button iconOnly size="sm" variant="ghost" aria-label={t('prevYear')} onClick={() => showYear(viewYear - 1)}>
+              <ChevronLeft aria-hidden="true" />
+            </Button>
+            <Input
+              aria-label={t('year')}
+              inputMode="numeric"
+              variant="quiet"
+              value={yearDraft}
+              onChange={(e) => onYearInput(e.target.value)}
+              onBlur={() => setYearDraft(String(viewYear))}
+              className="w-20 text-center font-medium tabular-nums"
+            />
+            <Button iconOnly size="sm" variant="ghost" aria-label={t('nextYear')} onClick={() => showYear(viewYear + 1)}>
+              <ChevronRight aria-hidden="true" />
+            </Button>
+          </div>
+          <div className="mt-2 grid grid-cols-4 gap-1">
+            {names.map((name, i) => {
+              const ym = toYm(viewYear, i + 1);
+              const selected = ym === value;
+              return (
+                <Button
+                  key={ym}
+                  size="sm"
+                  variant={selected ? 'primary' : 'ghost'}
+                  aria-pressed={selected}
+                  onClick={() => commit(ym)}
+                  className="h-10 w-full rounded-xl px-0 font-normal"
+                >
+                  {name}
+                </Button>
+              );
+            })}
+          </div>
+          <div className="mt-2 flex justify-between">
+            <Button size="sm" variant="ghost" className="text-muted" onClick={() => commit('')}>{t('tlClear')}</Button>
+            <Button size="sm" variant="ghost" className="text-muted" onClick={() => commit(toYm(now.getFullYear(), now.getMonth() + 1))}>
+              {t('tlThisMonth')}
+            </Button>
+          </div>
+        </PopoverContent>
       </Popover>
       {valid && (
         <Button
-          isIconOnly
+          iconOnly
           size="sm"
           variant="ghost"
           aria-label={`${t('tlClear')} ${label ?? ''}`.trim()}
-          onPress={() => onChange('')}
-          className={`text-muted ${inline ? 'size-7 md:size-7' : ''}`}
+          onClick={() => onChange('')}
+          className={`text-muted ${inline ? 'size-7' : ''}`}
         >
           <X aria-hidden="true" />
         </Button>
