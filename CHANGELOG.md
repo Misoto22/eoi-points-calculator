@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/Misoto22/eoi-points-calculator/compare/v0.4.0...v0.4.1) (2026-12-31)
+
+
+### Refactoring
+
+* **ui:** replace HeroUI with folio components ([#68](https://github.com/Misoto22/eoi-points-calculator/issues/68)) ([8ad5cff](https://github.com/Misoto22/eoi-points-calculator/commit/8ad5cffe630731a8fb1f8134c777e7349cb81386))
+
 ## [0.4.0](https://github.com/Misoto22/eoi-points-calculator/compare/v0.3.0...v0.4.0) (2026-12-29)
 
 
